@@ -52,9 +52,8 @@ button{font-family:inherit;cursor:pointer}
 .tbtn.held{transform:translateY(3px);filter:brightness(1.35)}
 #gasBtn{right:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:118px;background:linear-gradient(180deg,#4d9b3a,#2c6420);font-size:19px}
 #brakeBtn{right:124px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:82px;height:92px;background:linear-gradient(180deg,#b03a2e,#7c231a);font-size:16px}
-#rescueBtn{right:16px;bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:58px;background:linear-gradient(180deg,#d99a16,#9a6a08);font-size:15px}
 #treatBtn{right:124px;bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:82px;height:52px;background:linear-gradient(180deg,#8a5aa8,#5c3878);font-size:13px}
-#handBtn{right:16px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:46px;background:rgba(30,42,66,.9);font-size:13px}
+#handBtn{right:16px;bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:46px;background:rgba(30,42,66,.9);font-size:13px}
 #radarBtn{left:16px;bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:52px;background:rgba(30,42,66,.9);font-size:12px}
 #lightBtn{left:16px;bottom:calc(222px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:52px;background:rgba(30,42,66,.9);font-size:12px}
 /* screens */
@@ -138,9 +137,8 @@ th{color:#ffd75e}kbd{background:#2a3a58;border:1px solid #5a739e;border-bottom-w
  #lightBtn{white-space:nowrap;padding:0;left:12px;bottom:calc(186px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:50px;height:50px;border-radius:50%;background:rgba(30,42,66,.72);font-size:9.5px}
  #gasBtn{right:12px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:74px;height:100px;background:linear-gradient(180deg,rgba(77,155,58,.88),rgba(44,100,32,.88));font-size:17px}
  #brakeBtn{right:94px;bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:80px;background:linear-gradient(180deg,rgba(176,58,46,.88),rgba(124,35,26,.88));font-size:14px}
- #rescueBtn{right:12px;bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:74px;height:50px;background:linear-gradient(180deg,rgba(217,154,22,.9),rgba(154,106,8,.9));font-size:13px}
  #treatBtn{right:94px;bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:48px;background:linear-gradient(180deg,rgba(138,90,168,.88),rgba(92,56,120,.88));font-size:12px}
- #handBtn{right:12px;bottom:calc(180px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:74px;height:48px;border-radius:999px;background:rgba(30,42,66,.72);font-size:11px}
+ #handBtn{right:12px;bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:74px;height:48px;border-radius:999px;background:rgba(30,42,66,.72);font-size:11px}
 }
 @media(max-height:560px) and (orientation:landscape){
  #leftHud{width:138px}#rightHud{width:96px}#minimap{width:84px;height:60px}
@@ -148,9 +146,8 @@ th{color:#ffd75e}kbd{background:#2a3a58;border:1px solid #5a739e;border-bottom-w
  #radarBtn{bottom:calc(114px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #lightBtn{bottom:calc(170px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #gasBtn{height:84px}#brakeBtn{height:68px}
- #rescueBtn{bottom:calc(106px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #treatBtn{bottom:calc(90px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
- #handBtn{bottom:calc(164px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ #handBtn{bottom:calc(106px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #toast{top:calc(54px + env(safe-area-inset-top,0px))}
  #prompt{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  #achPop{bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -187,7 +184,6 @@ th{color:#ffd75e}kbd{background:#2a3a58;border:1px solid #5a739e;border-bottom-w
  <button class="tbtn" id="lightBtn">LÁMPA</button>
  <button class="tbtn" id="handBtn">KÉZIFÉK</button>
  <button class="tbtn" id="treatBtn">FALAT</button>
- <button class="tbtn" id="rescueBtn">MENTÉS</button>
  <button class="tbtn" id="brakeBtn">FÉK</button>
  <button class="tbtn" id="gasBtn">GÁZ</button>
 </div>
@@ -217,7 +213,7 @@ hu:{fuel:"Üzemanyag",condition:"Állapot",cargo:"Állatszállító tér",treats
  start:"Indítás",pause:"Szünet",resume:"Folytatás",restart:"Újrakezdés",quitMenu:"Főmenü",nextLevel:"Következő pálya",
  levelDone:"PÁLYA TELJESÍTVE!",gameOver:"A MŰSZAK VÉGET ÉRT",points:"pont",bank:"Fejlesztési pont",
  toMidnight:"éjfélig",afterMidnight:"éjfél után",shelter:"Menhely",nearest:"Legközelebbi állat",
- rescuePrompt:"Állj meg lassan, és nyomd meg: E – Mentés",full:"Tele a Buhanka! Irány a menhely!",
+ rescuePrompt:"Érintsd meg az állatot az UAZ-zal!",full:"Tele a Buhanka! Irány a menhely!",
  downloadCard:"Eredménykártya letöltése (PNG)",playAgain:"Még egyszer"},
 en:{fuel:"Fuel",condition:"Vehicle condition",cargo:"Animal carrier",treats:"Treats",saved:"Saved",
  slogan:"Others set off fireworks, you save lives!",newGame:"New game",continue:"Continue",modes:"Game modes",garage:"Garage",
@@ -226,7 +222,7 @@ en:{fuel:"Fuel",condition:"Vehicle condition",cargo:"Animal carrier",treats:"Tre
  start:"Start",pause:"Pause",resume:"Resume",restart:"Restart",quitMenu:"Main menu",nextLevel:"Next level",
  levelDone:"LEVEL COMPLETE!",gameOver:"SHIFT OVER",points:"points",bank:"Upgrade points",
  toMidnight:"to midnight",afterMidnight:"past midnight",shelter:"Shelter",nearest:"Nearest animal",
- rescuePrompt:"Slow down and press E – Rescue",full:"The Buhanka is full! Head to the shelter!",
+ rescuePrompt:"Touch the animal with the UAZ!",full:"The Buhanka is full! Head to the shelter!",
  downloadCard:"Download result card (PNG)",playAgain:"Play again"}};
 function t(k){return (LANG[SAVE.settings.lang]||LANG.hu)[k]||LANG.hu[k]||k}
 function hu(){return SAVE.settings.lang!=="en"}
@@ -362,7 +358,7 @@ function newState(){return{state:"menu",mode:"campaign",level:1,paused:false,t:0
  fuel:100,fuelMax:100,damage:0,treats:8,treatMax:8,capacity:4,cargo:[],saved:0,bySpecies:{},
  animals:[],npcs:[],buildings:[],trees:[],parked:[],lamps:[],ice:[],particles:[],zones:[],treatsOnGround:[],
  tracks:[],snow:[],fireworks:[],camX:0,camY:0,shake:0,toastT:0,jokeT:18,radarT:0,radarPing:0,
- collisions:0,dist:0,treatsUsed:0,trips:0,cleanTrip:true,dangerCd:0,crashCd:0,safetyCd:0,endT:0,
+ collisions:0,dist:0,treatsUsed:0,trips:0,cleanTrip:true,dangerCd:0,crashCd:0,safetyCd:0,fullToastCd:0,endT:0,
  shelter:{x:300,y:300,w:300,h:230},goal:6,totalAnimals:0,finished:false,spawnT:0,hornCd:0}}
 G=newState();
 for(var si=0;si<160;si++)G.snow.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4,v:.012+Math.random()*.04,ph:Math.random()*6.28});
@@ -507,8 +503,7 @@ addEventListener("keydown",function(e){
  if(e.repeat)return;keys[e.code]=true;
  if(G.state!=="play")return;
  var K=SAVE.settings.keys;
- if(e.code===K.rescue)tryRescue();
- else if(e.code===K.treat)dropTreat();
+ if(e.code===K.treat)dropTreat();
  else if(e.code===K.light)toggleLights();
  else if(e.code===K.horn)honk();
  else if(e.code===K.radar)radarPing();
@@ -545,7 +540,6 @@ function bindBtn(id,on,off){var el=document.getElementById(id);
 bindBtn("gasBtn",function(){touch.gas=true},function(){touch.gas=false});
 bindBtn("brakeBtn",function(){touch.brake=true},function(){touch.brake=false});
 bindBtn("handBtn",function(){touch.hand=true},function(){touch.hand=false});
-bindBtn("rescueBtn",function(){tryRescue()});
 bindBtn("treatBtn",function(){dropTreat()});
 bindBtn("radarBtn",function(){radarPing()});
 bindBtn("lightBtn",function(){toggleLights()});
@@ -565,7 +559,7 @@ function updateTouchVisibility(){
  var isTouch=matchMedia("(pointer:coarse)").matches||"ontouchstart" in window;
  document.getElementById("touch").classList.toggle("on",isTouch&&G.state==="play"&&!G.paused);
  var s=SAVE.settings.btnScale;
- ["gasBtn","brakeBtn","rescueBtn","treatBtn","handBtn","radarBtn","lightBtn"].forEach(function(id){
+ ["gasBtn","brakeBtn","treatBtn","handBtn","radarBtn","lightBtn"].forEach(function(id){
   document.getElementById(id).style.transform="scale("+s+")"});
  document.getElementById("joy").style.transform="scale("+s+")";
 }
@@ -575,16 +569,14 @@ function carSpeed(){return Math.hypot(G.car.vx,G.car.vy)}
 function nearestAnimal(){var best=null,bd=1e9;
  G.animals.forEach(function(a){if(a.rescued)return;var d=dist(a.x,a.y,G.car.x,G.car.y);
   if(d<bd){bd=d;best=a}});return best}
-function rescueCandidate(){var best=null,bd=105;
- G.animals.forEach(function(a){if(a.rescued)return;var d=dist(a.x,a.y,G.car.x,G.car.y);
-  if(d<bd){bd=d;best=a}});return best}
-function tryRescue(){if(G.state!=="play"||G.paused)return;
- if(G.cargo.length>=G.capacity){toast(t("full"));SFX.thud();return}
- var a=rescueCandidate();
- if(!a){toast(hu()?"Nincs állat a közelben. Kövesd a radart és a nyilat!":"No animal nearby. Follow the radar and arrow!");return}
- if(carSpeed()>55){toast(hu()?"Túl gyorsan mész! Állj meg szinte teljesen a mentéshez.":"Too fast! Nearly stop to rescue.");return}
- if(a.fear>62&&a.state!=="attracted"){
-  toast(hu()?"Túl ijedt még. Várj, vagy dobj le jutalomfalatot (R)!":"Still too scared. Wait, or drop a treat (R)!");return}
+/* capture = the UAZ body touches the animal: no stopping, no button,
+   speed and fear never block it. Body is drawn 116x68 (nose a bit longer),
+   expanded by the animal's own size plus a generous margin. */
+function animalTouchingCar(a){var car=G.car,dx=a.x-car.x,dy=a.y-car.y;
+ var ca=Math.cos(car.a),sa=Math.sin(car.a);
+ var lx=dx*ca+dy*sa,ly=-dx*sa+dy*ca,r=SPECIES[a.sp].size+9;
+ return Math.abs(lx)<=62+r&&Math.abs(ly)<=36+r}
+function captureAnimal(a){
  a.rescued=true;a.state="inCar";G.cargo.push(a);SFX.rescue();SFX.door();
  if(a.sp==="dog"||a.sp==="puppy")SFX.bark();if(a.sp==="cat"||a.sp==="kitten")SFX.meow();
  if(a.sp==="parrot")SFX.chirp();
@@ -656,7 +648,7 @@ function step(dt){
    if(G.mode==="timetrial"||G.mode==="endless")endGame(G.saved>0,"time");
    else endGame(false,"time");return}}
  if(G.hornCd>0)G.hornCd-=dt;if(G.crashCd>0)G.crashCd-=dt;
- if(G.dangerCd>0)G.dangerCd-=dt;if(G.safetyCd>0)G.safetyCd-=dt;
+ if(G.dangerCd>0)G.dangerCd-=dt;if(G.safetyCd>0)G.safetyCd-=dt;if(G.fullToastCd>0)G.fullToastCd-=dt;
  if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
  G.jokeT-=dt;if(G.jokeT<=0){G.jokeT=26+Math.random()*20;
   if(G.toastT<=0)toast(JOKES[Math.floor(Math.random()*JOKES.length)],2600)}
@@ -784,14 +776,11 @@ function step(dt){
   a.x+=a.vx*dt;a.y+=a.vy*dt;
   if(Math.hypot(a.vx,a.vy)>8)a.a=Math.atan2(a.vy,a.vx);
   var ac=collideCircle(a.x,a.y,13);a.x=ac.x;a.y=ac.y;
-  /* safety stop: never run over an animal */
-  if(dCar<58&&sp>60&&G.safetyCd<=0){G.safetyCd=2.4;G.collisions++;G.cleanTrip=false;
-   G.score=Math.max(0,G.score-200);car.vx*=.18;car.vy*=.18;SFX.thud();
-   a.fear=clamp(a.fear+42,0,100);a.state="flee";
-   toast(hu()?"Biztonsági megállás! Veszélyes vezetés: −200 pont. Az állat sértetlen.":
-    "Safety stop! Dangerous driving: −200 points. The animal is unharmed.",3200)}
-  else if(dCar<190&&sp>265&&G.dangerCd<=0){G.dangerCd=5;G.score=Math.max(0,G.score-200);
-   toast(hu()?"Veszélyes vezetés állat közelében: −200 pont!":"Dangerous driving near an animal: −200 points!",2600)}
+  /* touch capture: body contact picks the animal up instantly;
+     when full it stays outside unharmed, no penalty, throttled notice */
+  if(animalTouchingCar(a)){
+   if(G.cargo.length<G.capacity)captureAnimal(a);
+   else if(G.fullToastCd<=0){G.fullToastCd=4;toast(t("full"),2600)}}
  });
  G.treatsOnGround=G.treatsOnGround.filter(function(tr){tr.t-=dt;return tr.t>0});
  /* --- NPCs --- */
@@ -842,15 +831,12 @@ function step(dt){
  if(AC&&engineGain){engineGain.gain.value=lerp(engineGain.gain.value,.026+(gas?.03:0),Math.min(1,dt*6));
   engineOsc.frequency.value=lerp(engineOsc.frequency.value,50+sp*.24+(gas?24:0),Math.min(1,dt*7))}
  /* rescue prompt */
- var cand=rescueCandidate(),showP=false;
- if(cand&&G.cargo.length<G.capacity){
-  if(sp>55)promptEl.textContent=hu()?"Lassíts szinte állóra a mentéshez!":"Slow to almost a stop to rescue!";
-  else if(cand.fear>62&&cand.state!=="attracted")
-   promptEl.textContent=hu()?"Ijedt állat — jutalomfalat: R · vagy várj mellette nyugodtan":
-    "Scared animal — treat: R · or wait calmly beside it";
-  else promptEl.textContent=t("rescuePrompt")+" — "+(hu()?SPECIES[cand.sp].hu:SPECIES[cand.sp].en);
+ var cand=nearestAnimal(),showP=false;
+ if(cand&&dist(cand.x,cand.y,car.x,car.y)<200){
+  promptEl.textContent=G.cargo.length>=G.capacity?t("full"):
+   t("rescuePrompt")+" — "+(hu()?SPECIES[cand.sp].hu:SPECIES[cand.sp].en);
   showP=true;
- }else if(G.cargo.length>=G.capacity){promptEl.textContent=t("full");showP=true}
+ }
  promptEl.style.display=showP?"block":"none";
  updateHUD();
  if(bigMapOn)drawBigMap();
@@ -1401,7 +1387,8 @@ function updateMission(){
   (hu()?"Cél: ":"Goal: ")+"<b>"+G.saved+"/"+G.goal+"</b> "+(hu()?"állat a menhelyen":"animals at the shelter"):
   (hu()?"Megmentve: ":"Saved: ")+"<b>"+G.saved+"</b>";
  el.innerHTML="<b>"+(hu()?L.nameHu:L.nameEn)+"</b> · "+modeName+"<br>"+goalTxt+
-  " · "+(hu()?"a Buhankában: ":"in the Buhanka: ")+G.cargo.length+"/"+G.capacity;
+  " · "+(hu()?"a Buhankában: ":"in the Buhanka: ")+G.cargo.length+"/"+G.capacity+
+  "<br>"+t("rescuePrompt");
 }
 function updateHUD(){
  document.getElementById("clock").textContent=fmtClock(G.clockMin);
@@ -1572,8 +1559,8 @@ function showMenu(){
    menuBtn("about",t("about"))+
   "</div>"+
   '<p class="sub" style="margin-top:12px">'+(hu()?
-   "WASD / nyilak: vezetés · E: mentés · R: jutalomfalat · F: reflektor · H: duda · Q: radar · M: térkép":
-   "WASD / arrows: drive · E: rescue · R: treat · F: spotlight · H: horn · Q: radar · M: map")+"</p>");
+   "WASD / nyilak: vezetés · Érintsd meg az állatot az UAZ-zal! · R: jutalomfalat · F: reflektor · H: duda · Q: radar · M: térkép":
+   "WASD / arrows: drive · Touch the animal with the UAZ! · R: treat · F: spotlight · H: horn · Q: radar · M: map")+"</p>");
 }
 function backBtn(){return '<div class="backRow"><button class="sbtn" data-act="menu">← '+t("back")+"</button></div>"}
 function showLevels(mode){
@@ -1647,7 +1634,7 @@ function volRow(key,label){
   '" data-vol="'+key+'"><span class="val">'+Math.round(SAVE.settings[key]*100)+"%</span></div>"}
 function showSettings(){
  var s=SAVE.settings;
- var keyRows=[["rescue",hu()?"Mentés":"Rescue"],["treat",hu()?"Jutalomfalat":"Treat"],
+ var keyRows=[["treat",hu()?"Jutalomfalat":"Treat"],
   ["light",hu()?"Reflektor":"Spotlight"],["horn",hu()?"Duda":"Horn"],
   ["radar",hu()?"Radar":"Radar"],["map",hu()?"Nagy térkép":"Big map"]].map(function(k){
   return '<div class="setRow"><label>'+k[1]+'</label><button class="sbtn" data-act="rebind" data-arg="'+
@@ -1693,7 +1680,7 @@ function showControls(){
  var rows=hu()?[
   ["W / ↑","Gyorsítás"],["S / ↓","Fékezés és tolatás"],["A / ←","Balra kormányzás"],
   ["D / →","Jobbra kormányzás"],["SPACE","Kézifék (drift)"],
-  [SAVE.settings.keys.rescue.replace("Key",""),"Állat mentése (lassan, közel)"],
+  ["UAZ","Érintsd meg az állatot az UAZ-zal!"],
   [SAVE.settings.keys.treat.replace("Key",""),"Jutalomfalat kihelyezése"],
   [SAVE.settings.keys.light.replace("Key",""),"Reflektor kapcsolása"],
   [SAVE.settings.keys.horn.replace("Key",""),"Duda (petárdázót megállít, állatot ijeszt)"],
@@ -1701,7 +1688,7 @@ function showControls(){
   [SAVE.settings.keys.map.replace("Key",""),"Nagy térkép"],["ESC","Szünet"]]:
   [["W / ↑","Accelerate"],["S / ↓","Brake and reverse"],["A / ←","Steer left"],
   ["D / →","Steer right"],["SPACE","Handbrake (drift)"],
-  [SAVE.settings.keys.rescue.replace("Key",""),"Rescue animal (slow, close)"],
+  ["UAZ","Touch the animal with the UAZ!"],
   [SAVE.settings.keys.treat.replace("Key",""),"Drop a treat"],
   [SAVE.settings.keys.light.replace("Key",""),"Toggle spotlight"],
   [SAVE.settings.keys.horn.replace("Key",""),"Horn (stops fans, scares animals)"],
@@ -1711,12 +1698,13 @@ function showControls(){
   rows.map(function(r){return "<tr><td><kbd>"+r[0]+"</kbd></td><td>"+r[1]+"</td></tr>"}).join("")+
   "</table><p class='sub' style='text-align:left'>"+(hu()?
    "Mobilon: bal oldali virtuális joystick a kormányzáshoz, jobb oldalon gáz-, fék- és kézifékpedál, "+
-   "MENTÉS és FALAT gomb, radar és lámpa — többujjas vezérléssel, egyszerre is használhatók. "+
-   "Állatot csak álló vagy nagyon lassan mozgó Buhanka mellett lehet felvenni. "+
-   "A gyors közeledés, a duda és a közeli petárda megijeszti őket — a jutalomfalat megnyugtatja.":
-   "On mobile: virtual joystick on the left, gas/brake/handbrake pedals, RESCUE and TREAT buttons, "+
-   "radar and light — all multitouch. Animals can only be picked up when nearly stopped. "+
-   "Fast approaches, the horn and nearby firecrackers scare them — treats calm them.")+"</p>"+backBtn());
+   "FALAT gomb, radar és lámpa — többujjas vezérléssel, egyszerre is használhatók. "+
+   "Érintsd meg az állatot az UAZ-zal, és máris a szállítótérben van — megállni nem kell. "+
+   "A gyors közeledés, a duda és a közeli petárda megijeszti és menekülésre készteti őket; "+
+   "a jutalomfalat odacsalja és megnyugtatja őket.":
+   "On mobile: virtual joystick on the left, gas/brake/handbrake pedals, TREAT button, "+
+   "radar and light — all multitouch. Touch the animal with the UAZ and it is aboard — no need to stop. "+
+   "Fast approaches, the horn and nearby firecrackers scare them into fleeing; treats lure and calm them.")+"</p>"+backBtn());
 }
 function showAbout(){
  showScreen('<h2 class="screenTitle">'+t("about")+"</h2>"+

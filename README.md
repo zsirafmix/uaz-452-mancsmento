@@ -26,8 +26,8 @@ https://zsirafmix.github.io/uaz-452-mancsmento/
 ## Irányítás
 
 - W/A/S/D vagy nyilak: vezetés
+- Állat befogása: érintsd meg az állatot az UAZ-zal
 - SPACE: kézifék
-- E: állat mentése
 - R: jutalomfalat
 - F: reflektor
 - H: duda
