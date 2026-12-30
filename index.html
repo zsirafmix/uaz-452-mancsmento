@@ -1,0 +1,1808 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>UAZ 452 – Mancsmentő</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#08101f;color:#f5f1df;font-family:Rubik,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#game{position:relative;width:100%;height:100dvh}
+canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+.panel{background:rgba(10,18,32,.86);border:2px solid rgba(245,241,223,.2);border-radius:16px;backdrop-filter:blur(5px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+/* HUD */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:5;display:none}
+#hud.on{display:block}
+#topbar{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:8px;align-items:stretch}
+#clockBox{padding:6px 14px;text-align:center;min-width:126px}
+#clock{font-family:"Archivo Black";font-size:28px;line-height:1;color:#ffd75e}
+#countdown{font-size:11px;font-weight:700;opacity:.9}
+#mission{flex:1;padding:7px 14px;font-size:13px;line-height:1.35}
+#mission b{color:#ffd75e}
+#scoreBox{padding:6px 14px;text-align:right;min-width:132px}
+#score{font-family:"Archivo Black";font-size:24px;color:#a8e063;line-height:1}
+#combo{font-size:11px;font-weight:700;color:#ffb3d9}
+#leftHud{position:absolute;left:8px;top:92px;width:168px;padding:10px 12px;font-size:12px}
+.meter{margin:7px 0}.meter label{display:flex;justify-content:space-between;font-weight:700;font-size:11px;margin-bottom:3px}
+.bar{height:11px;background:rgba(255,255,255,.15);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;transition:width .15s}
+#fuelBar i{background:linear-gradient(90deg,#e8912d,#ffd75e)}#dmgBar i{background:linear-gradient(90deg,#7ac74f,#e84a3d)}
+#cargo{margin-top:8px;border-top:1px solid rgba(255,255,255,.18);padding-top:7px;line-height:1.5}
+#cargoList{font-size:11px;opacity:.95;min-height:16px}
+#rightHud{position:absolute;right:8px;top:92px;width:166px;padding:8px;text-align:center}
+#minimap{width:148px;height:112px;border-radius:10px;background:#12233d;display:block;margin:0 auto}
+#navInfo{font-size:11.5px;font-weight:700;margin-top:6px;line-height:1.45}
+#dash{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;display:flex;align-items:center;gap:14px;padding:6px 18px 6px 10px;border-radius:20px}
+#speedo{width:92px;height:92px}
+#dashNums{font-size:12px;font-weight:700;line-height:1.55;min-width:118px}
+#dashNums b{color:#ffd75e;font-size:16px}
+#toast{position:absolute;top:88px;left:50%;transform:translate(-50%,-8px);z-index:7;max-width:min(94vw,640px);text-align:center;background:rgba(24,18,6,.92);border:2px solid #ffd75e;color:#ffeec2;font-weight:900;font-size:clamp(14px,2.4vw,19px);padding:8px 20px;border-radius:999px;opacity:0;transition:.18s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#prompt{position:absolute;left:50%;bottom:128px;transform:translateX(-50%);z-index:6;background:rgba(10,30,18,.92);border:2px solid #7ac74f;color:#eaffdf;font-weight:900;padding:9px 18px;border-radius:14px;display:none;text-align:center;max-width:94vw}
+#achPop{position:absolute;right:10px;bottom:118px;z-index:8;padding:12px 16px;border-color:#ffd75e;display:none;max-width:280px}
+#achPop b{color:#ffd75e}
+#pauseBtnHud{position:absolute;right:8px;bottom:8px;z-index:9;pointer-events:auto;width:48px;height:48px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(10,18,32,.85);color:#fff;font-size:20px}
+/* touch */
+#touch{position:absolute;inset:0;z-index:6;display:none;pointer-events:none}
+#touch.on{display:block}
+#joy{position:absolute;left:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.3);pointer-events:auto}
+#joyKnob{position:absolute;left:50%;top:50%;width:56px;height:56px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8fae6b,#42582c);border:2px solid #d8e6c0;transform:translate(-50%,-50%)}
+.tbtn{position:absolute;pointer-events:auto;border:3px solid rgba(255,255,255,.35);color:#fff;font-weight:900;border-radius:18px;box-shadow:0 5px 0 rgba(0,0,0,.45);touch-action:none}
+.tbtn.held{transform:translateY(3px);filter:brightness(1.35)}
+#gasBtn{right:16px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:118px;background:linear-gradient(180deg,#4d9b3a,#2c6420);font-size:19px}
+#brakeBtn{right:124px;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:82px;height:92px;background:linear-gradient(180deg,#b03a2e,#7c231a);font-size:16px}
+#rescueBtn{right:16px;bottom:calc(148px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:58px;background:linear-gradient(180deg,#d99a16,#9a6a08);font-size:15px}
+#treatBtn{right:124px;bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:82px;height:52px;background:linear-gradient(180deg,#8a5aa8,#5c3878);font-size:13px}
+#handBtn{right:16px;bottom:calc(216px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:96px;height:46px;background:rgba(30,42,66,.9);font-size:13px}
+#radarBtn{left:16px;bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:52px;background:rgba(30,42,66,.9);font-size:12px}
+#lightBtn{left:16px;bottom:calc(222px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:64px;height:52px;background:rgba(30,42,66,.9);font-size:12px}
+/* screens */
+.screen{position:absolute;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:14px;overflow-y:auto;background:linear-gradient(180deg,rgba(5,10,24,.25),rgba(5,10,24,.72))}
+.screen.on{display:flex}
+.card{margin:auto;width:min(760px,96vw);max-height:94dvh;overflow-y:auto;background:linear-gradient(180deg,rgba(24,36,58,.96),rgba(12,20,36,.97));border:3px solid #5d7442;border-radius:24px;padding:clamp(16px,3.5vw,30px);box-shadow:0 26px 70px rgba(0,0,0,.65)}
+.card.wide{width:min(920px,97vw)}
+h1.title{font-family:"Archivo Black";font-size:clamp(38px,8vw,72px);line-height:.98;margin:0;color:#ffd75e;text-shadow:0 4px 0 #5d4a08,0 0 34px rgba(255,190,60,.4);text-align:center;letter-spacing:.01em}
+h1.title .green{color:#a8e063}
+.slogan{text-align:center;font-weight:900;font-size:clamp(15px,3vw,21px);color:#cfe3ff;margin:8px 0 4px}
+.sub{text-align:center;opacity:.9;font-size:14px;margin:4px 0 14px;line-height:1.5}
+.menuGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:14px auto 6px}
+.mbtn{background:linear-gradient(180deg,#42582c,#2c3d1e);border:2px solid #8fae6b;color:#fff;font-weight:900;font-size:17px;border-radius:15px;padding:14px 12px;min-height:54px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.mbtn:hover{filter:brightness(1.18)}.mbtn:active{transform:translateY(3px)}
+.mbtn.primary{grid-column:1/-1;background:linear-gradient(180deg,#d99a16,#9a6a08);border-color:#ffd75e;font-size:22px;padding:16px}
+.mbtn:disabled{opacity:.42;cursor:not-allowed}
+.mbtn small{display:block;font-weight:500;font-size:11.5px;opacity:.88;margin-top:2px}
+h2.screenTitle{font-family:"Archivo Black";font-size:clamp(26px,5vw,40px);margin:0 0 6px;color:#ffd75e;text-align:center}
+.backRow{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.sbtn{background:#2a3a58;border:2px solid #5a739e;color:#fff;font-weight:900;border-radius:13px;padding:11px 22px;font-size:15px;min-height:48px}
+.sbtn.gold{background:linear-gradient(180deg,#d99a16,#9a6a08);border-color:#ffd75e}
+.sbtn:hover{filter:brightness(1.2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:11px;margin-top:14px}
+.tile{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.16);border-radius:16px;padding:14px;text-align:left;color:#f5f1df}
+.tile b{font-size:16px;color:#ffd75e}.tile p{font-size:12.5px;line-height:1.45;opacity:.92;margin:6px 0}
+.tile .meta{font-size:11.5px;font-weight:700;color:#a8e063}
+button.tile:hover{border-color:#ffd75e}button.tile:disabled{opacity:.45}
+.upg{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:15px;padding:11px 14px;margin:9px 0}
+.upg .info{flex:1}.upg b{color:#ffd75e}.upg p{margin:3px 0;font-size:12.5px;opacity:.92}
+.pips{letter-spacing:3px;color:#a8e063;font-size:14px}
+.buyBtn{background:linear-gradient(180deg,#4d9b3a,#2c6420);border:2px solid #a8e063;color:#fff;font-weight:900;border-radius:12px;padding:10px 14px;min-width:104px}
+.buyBtn:disabled{opacity:.4}
+.bankLine{text-align:center;font-weight:900;font-size:17px}.bankLine b{color:#ffd75e}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+td,th{padding:7px 9px;border-bottom:1px solid rgba(255,255,255,.14);text-align:left}
+th{color:#ffd75e}kbd{background:#2a3a58;border:1px solid #5a739e;border-bottom-width:3px;border-radius:6px;padding:1px 8px;font-weight:900;font-family:inherit}
+.setRow{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:14.5px;font-weight:700}
+.setRow label{flex:1}.setRow input[type=range]{flex:1;accent-color:#ffd75e;height:28px}
+.setRow select,.setRow .val{background:#2a3a58;color:#fff;border:2px solid #5a739e;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}
+.toggle{width:64px;height:34px;border-radius:999px;border:2px solid #5a739e;background:#2a3a58;color:#fff;font-weight:900}
+.toggle.on{background:#4d9b3a;border-color:#a8e063}
+.achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.ach{background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.14);border-radius:15px;padding:13px;text-align:center;opacity:.5}
+.ach.got{opacity:1;border-color:#ffd75e;background:rgba(255,215,94,.09)}
+.ach .badge{width:52px;height:52px;margin:0 auto 7px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Archivo Black";font-size:19px;background:radial-gradient(circle at 35% 30%,#ffe9a8,#c98a1e);color:#4a3503;border:3px solid #fff2c8}
+.ach b{font-size:13.5px}.ach p{font-size:11px;opacity:.88;margin:4px 0 0;line-height:1.4}
+.statsGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:15px 0}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 6px;text-align:center}
+.stat b{display:block;font-family:"Archivo Black";font-size:25px;color:#ffd75e}.stat span{font-size:11.5px;opacity:.9}
+.rankLine{text-align:center;font-family:"Archivo Black";font-size:clamp(19px,4vw,27px);color:#a8e063;margin:8px 0}
+.quote{text-align:center;font-weight:900;line-height:1.6;margin:13px 0 2px;color:#ffeec2}
+#bigMapWrap{position:absolute;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(4,8,18,.72);padding:16px}
+#bigMapWrap.on{display:flex}
+#bigMap{width:min(92vw,860px);height:min(82dvh,620px);border:3px solid #ffd75e;border-radius:18px;background:#12233d}
+@media(max-width:760px){
+ #mission{display:none}#clockBox{min-width:104px;padding:5px 9px}#clock{font-size:22px}
+ #scoreBox{min-width:104px}#score{font-size:19px}
+ #leftHud{top:78px;width:132px;padding:8px 10px}#rightHud{top:78px;width:124px;padding:6px}
+ #minimap{width:110px;height:84px}#navInfo{font-size:10.5px}
+ #dash{display:none}#toast{top:74px;font-size:13px;padding:7px 14px;max-width:88vw}#prompt{bottom:238px;font-size:13px}
+ .menuGrid{grid-template-columns:1fr 1fr}.mbtn{font-size:15px;padding:12px 8px}
+ #achPop{bottom:250px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="game">
+<canvas id="cv" aria-label="UAZ 452 Mancsmentő játékfelület"></canvas>
+
+<div id="hud">
+ <div id="topbar">
+  <div class="panel" id="clockBox"><div id="clock">23:50</div><div id="countdown">éjfélig: 10:00</div></div>
+  <div class="panel" id="mission"></div>
+  <div class="panel" id="scoreBox"><div id="score">0</div><div id="combo"></div></div>
+ </div>
+ <div class="panel" id="leftHud">
+  <div class="meter"><label><span data-i="fuel">Üzemanyag</span><output id="fuelVal">100%</output></label><div class="bar" id="fuelBar"><i></i></div></div>
+  <div class="meter"><label><span data-i="condition">Jármű állapota</span><output id="dmgVal">100%</output></label><div class="bar" id="dmgBar"><i></i></div></div>
+  <div id="cargo"><b data-i="cargo">Állatszállító tér</b> <span id="cargoCount">0/4</span><div id="cargoList">—</div>
+  <div><span data-i="treats">Jutalomfalat</span>: <b id="treatCount">8</b> · <span data-i="saved">Mentve</span>: <b id="savedCount">0</b></div></div>
+ </div>
+ <div class="panel" id="rightHud"><canvas id="minimap" width="296" height="224"></canvas><div id="navInfo"></div></div>
+ <div class="panel" id="dash"><canvas id="speedo" width="184" height="184"></canvas>
+  <div id="dashNums"><div><b id="speedVal">0</b> km/h</div><div id="gearInfo">4×4 · terep</div><div id="lightInfo"></div></div></div>
+ <button id="pauseBtnHud" aria-label="Szünet">⏸</button>
+</div>
+<div id="toast" role="status"></div>
+<div id="prompt"></div>
+<div class="panel" id="achPop"></div>
+
+<div id="touch">
+ <div id="joy"><div id="joyKnob"></div></div>
+ <button class="tbtn" id="radarBtn">RADAR</button>
+ <button class="tbtn" id="lightBtn">LÁMPA</button>
+ <button class="tbtn" id="handBtn">KÉZIFÉK</button>
+ <button class="tbtn" id="treatBtn">FALAT</button>
+ <button class="tbtn" id="rescueBtn">MENTÉS</button>
+ <button class="tbtn" id="brakeBtn">FÉK</button>
+ <button class="tbtn" id="gasBtn">GÁZ</button>
+</div>
+
+<div id="bigMapWrap"><canvas id="bigMap" width="860" height="620"></canvas></div>
+<div id="screens"></div>
+</div>
+<script>
+"use strict";
+/* ============ UAZ 452 – Mancsmentő ============ */
+var cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+var W=0,H=0,DPR=1;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;}
+addEventListener("resize",resize);resize();
+function clamp(v,a,b){return v<a?a:v>b?b:v}function lerp(a,b,t){return a+(b-a)*t}
+function dist(x1,y1,x2,y2){var dx=x2-x1,dy=y2-y1;return Math.hypot(dx,dy)}
+function angDiff(a,b){var d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- i18n ---------- */
+var LANG={
+hu:{fuel:"Üzemanyag",condition:"Állapot",cargo:"Állatszállító tér",treats:"Jutalomfalat",saved:"Mentve",
+ slogan:"Mások durrogtatnak, te életeket mentesz!",newGame:"Új játék",continue:"Folytatás",modes:"Játékmódok",garage:"Garázs",
+ records:"Rekordok",achievements:"Eredmények",settings:"Beállítások",controls:"Irányítás",about:"A játékról",back:"Vissza",
+ campaign:"Kampány",endless:"Végtelen mentés",timetrial:"Időfutam",free:"Szabad vezetés",hardcore:"Hardcore mód",
+ start:"Indítás",pause:"Szünet",resume:"Folytatás",restart:"Újrakezdés",quitMenu:"Főmenü",nextLevel:"Következő pálya",
+ levelDone:"PÁLYA TELJESÍTVE!",gameOver:"A MŰSZAK VÉGET ÉRT",points:"pont",bank:"Fejlesztési pont",
+ toMidnight:"éjfélig",afterMidnight:"éjfél után",shelter:"Menhely",nearest:"Legközelebbi állat",
+ rescuePrompt:"Állj meg lassan, és nyomd meg: E – Mentés",full:"Tele a Buhanka! Irány a menhely!",
+ downloadCard:"Eredménykártya letöltése (PNG)",playAgain:"Még egyszer"},
+en:{fuel:"Fuel",condition:"Vehicle condition",cargo:"Animal carrier",treats:"Treats",saved:"Saved",
+ slogan:"Others set off fireworks, you save lives!",newGame:"New game",continue:"Continue",modes:"Game modes",garage:"Garage",
+ records:"Records",achievements:"Achievements",settings:"Settings",controls:"Controls",about:"About",back:"Back",
+ campaign:"Campaign",endless:"Endless rescue",timetrial:"Time trial",free:"Free drive",hardcore:"Hardcore mode",
+ start:"Start",pause:"Pause",resume:"Resume",restart:"Restart",quitMenu:"Main menu",nextLevel:"Next level",
+ levelDone:"LEVEL COMPLETE!",gameOver:"SHIFT OVER",points:"points",bank:"Upgrade points",
+ toMidnight:"to midnight",afterMidnight:"past midnight",shelter:"Shelter",nearest:"Nearest animal",
+ rescuePrompt:"Slow down and press E – Rescue",full:"The Buhanka is full! Head to the shelter!",
+ downloadCard:"Download result card (PNG)",playAgain:"Play again"}};
+function t(k){return (LANG[SAVE.settings.lang]||LANG.hu)[k]||LANG.hu[k]||k}
+function hu(){return SAVE.settings.lang!=="en"}
+
+/* ---------- persistent save ---------- */
+var SAVE_KEY="uaz452_mancsmento_v1";
+var UPGRADES=[
+ {id:"tires",hu:"Terepgumik",en:"Off-road tires",descHu:"Jobb tapadás hóban és jégen.",descEn:"Better grip on snow and ice.",base:600},
+ {id:"suspension",hu:"Erősített futómű",en:"Reinforced suspension",descHu:"Kevesebb sérülés terepen és ütközéskor.",descEn:"Less damage off-road and in crashes.",base:700},
+ {id:"insulation",hu:"Hangszigetelés",en:"Sound insulation",descHu:"Az állatok kevésbé ijednek meg a közeledtől.",descEn:"Animals are less scared by your approach.",base:800},
+ {id:"carrier",hu:"Nagyobb állatszállító tér",en:"Bigger animal carrier",descHu:"+1 férőhely szintenként.",descEn:"+1 seat per level.",base:1000},
+ {id:"led",hu:"LED reflektor",en:"LED spotlight",descHu:"Erősebb, hosszabb fényszórócsóva.",descEn:"Stronger, longer headlight beam.",base:650},
+ {id:"radar",hu:"Állatkereső radar",en:"Animal radar",descHu:"Nagyobb radar-hatótáv és gyakoribb ping.",descEn:"Longer radar range, faster pings.",base:750},
+ {id:"engine",hu:"Motorfejlesztés",en:"Engine tuning",descHu:"Jobb gyorsulás és végsebesség.",descEn:"Better acceleration and top speed.",base:900},
+ {id:"body",hu:"Erősített karosszéria",en:"Reinforced body",descHu:"Jelentősen kevesebb ütközési sérülés.",descEn:"Much less crash damage.",base:850},
+ {id:"tank",hu:"Nagyobb üzemanyagtartály",en:"Bigger fuel tank",descHu:"+35% üzemanyag szintenként.",descEn:"+35% fuel per level.",base:600},
+ {id:"feeder",hu:"Jutalomfalat-adagoló",en:"Treat dispenser",descHu:"Hatékonyabb falat, több fér a zsebbe.",descEn:"More effective treats, carry more.",base:700}];
+var ACHS=[
+ {id:"first",hu:"Első mancs",en:"First paw",dHu:"Ments meg egy állatot.",dEn:"Rescue one animal.",icon:"1"},
+ {id:"catmagnet",hu:"Macskamágnes",en:"Cat magnet",dHu:"Ments meg 10 macskát összesen.",dEn:"Rescue 10 cats in total.",icon:"M"},
+ {id:"dogfriend",hu:"Kutyabarát",en:"Dog friend",dHu:"Ments meg 10 kutyát összesen.",dEn:"Rescue 10 dogs in total.",icon:"K"},
+ {id:"hedge",hu:"Sünspecialista",en:"Hedgehog specialist",dHu:"Ments meg 3 sünt összesen.",dEn:"Rescue 3 hedgehogs.",icon:"S"},
+ {id:"snowking",hu:"Havas utak királya",en:"King of snowy roads",dHu:"Tegyél meg 10 km-t.",dEn:"Drive 10 km.",icon:"H"},
+ {id:"master",hu:"A Buhanka mestere",en:"Master of the Buhanka",dHu:"Teljesíts 3 pályát.",dEn:"Complete 3 levels.",icon:"B"},
+ {id:"midnight",hu:"Éjféli hős",en:"Midnight hero",dHu:"Ments állatot éjfél után.",dEn:"Rescue an animal past midnight.",icon:"0"},
+ {id:"hundred",hu:"Száz mancs megmentője",en:"Saviour of a hundred paws",dHu:"Ments meg 100 állatot összesen.",dEn:"Rescue 100 animals in total.",icon:"100"},
+ {id:"nodamage",hu:"Sérülésmentes műszak",en:"Damage-free shift",dHu:"Teljesíts pályát ütközés nélkül.",dEn:"Complete a level without crashing.",icon:"0!"},
+ {id:"full",hu:"Tele a Buhanka",en:"Full Buhanka",dHu:"Szállíts tele rakományt a menhelyre.",dEn:"Deliver a full load to the shelter.",icon:"F"},
+ {id:"lastpaw",hu:"Az utolsó mancs",en:"The last paw",dHu:"Teljesítsd a 6. pályát.",dEn:"Complete level 6.",icon:"6"},
+ {id:"legend",hu:"Szilveszteri legenda",en:"New Year's Eve legend",dHu:"Érj el 25 000 pontot egy menetben.",dEn:"Score 25,000 in one run.",icon:"★"}];
+function defaultSave(){return{bank:0,upgrades:{},unlocked:1,ach:{},bestScore:0,bestSaved:0,totalSaved:0,bySpecies:{},
+ levelsDone:0,totalDist:0,cont:null,
+ settings:{lang:"hu",music:.5,engine:.6,ambient:.6,boom:.5,quality:"high",shake:true,flash:true,particles:true,
+  btnScale:1,keys:{rescue:"KeyE",treat:"KeyR",light:"KeyF",horn:"KeyH",radar:"KeyQ",map:"KeyM"}}}}
+var SAVE=defaultSave();
+try{var raw=localStorage.getItem(SAVE_KEY);if(raw){var p=JSON.parse(raw);
+ SAVE.bank=p.bank||0;SAVE.upgrades=p.upgrades||{};SAVE.unlocked=p.unlocked||1;SAVE.ach=p.ach||{};
+ SAVE.bestScore=p.bestScore||0;SAVE.bestSaved=p.bestSaved||0;SAVE.totalSaved=p.totalSaved||0;
+ SAVE.bySpecies=p.bySpecies||{};SAVE.levelsDone=p.levelsDone||0;SAVE.totalDist=p.totalDist||0;SAVE.cont=p.cont||null;
+ if(p.settings){for(var k in p.settings)SAVE.settings[k]=p.settings[k];
+  if(p.settings.keys)for(var k2 in p.settings.keys)SAVE.settings.keys[k2]=p.settings.keys[k2];}}}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
+function upg(id){return SAVE.upgrades[id]||0}
+function upgCost(u){return Math.round(u.base*Math.pow(1.7,upg(u.id))/50)*50}
+
+/* ---------- data ---------- */
+var SPECIES={
+ dog:{hu:"Kutya",en:"Dog",pts:100,speed:118,fear:.55,calm:1.5,color:"#b98a52",size:17},
+ cat:{hu:"Macska",en:"Cat",pts:150,speed:128,fear:.85,calm:1,color:"#8d929e",size:13},
+ rabbit:{hu:"Nyúl",en:"Rabbit",pts:200,speed:168,fear:1,calm:.8,color:"#cfd4da",size:13},
+ hedgehog:{hu:"Sün",en:"Hedgehog",pts:250,speed:34,fear:.4,calm:.7,color:"#6e5638",size:12},
+ parrot:{hu:"Papagáj",en:"Parrot",pts:300,speed:150,fear:.9,calm:.85,color:"#3fae5a",size:12},
+ puppy:{hu:"Kölyökkutya",en:"Puppy",pts:500,speed:104,fear:1.25,calm:.75,color:"#d9b078",size:12},
+ kitten:{hu:"Kiscica",en:"Kitten",pts:500,speed:112,fear:1.2,calm:.75,color:"#e8e2d4",size:10}};
+var LEVELS=[
+ {nameHu:"Falusi durrogtatás",nameEn:"Village bangs",goal:6,time:300,npcs:3,theme:"village",dark:.32,ice:.25,
+  animals:{dog:4,cat:3,rabbit:1,hedgehog:1},descHu:"Havas családi házak, kevés petárdázó. Ments meg 6 állatot!",descEn:"Snowy family houses, few firecrackers. Rescue 6 animals!"},
+ {nameHu:"Panelpánik",nameEn:"Panel panic",goal:9,time:330,npcs:5,theme:"panel",dark:.38,ice:.35,
+  animals:{dog:3,cat:7,rabbit:2,kitten:1},descHu:"Lakótelep, parkoló autók, szűk átjárók és sok macska.",descEn:"Housing estate, parked cars, narrow gaps, many cats."},
+ {nameHu:"Belvárosi káosz",nameEn:"Downtown chaos",goal:11,time:340,npcs:9,theme:"city",dark:.42,ice:.3,
+  animals:{dog:5,cat:5,rabbit:2,parrot:2,puppy:1},descHu:"Főtér, ünneplő tömeg, tűzijáték mindenhol.",descEn:"Main square, celebrating crowds, fireworks everywhere."},
+ {nameHu:"Havas erdő",nameEn:"Snowy forest",goal:9,time:340,npcs:4,theme:"forest",dark:.58,ice:.65,
+  animals:{dog:3,cat:3,rabbit:3,hedgehog:3,kitten:1},descHu:"Sötét erdei utak, jeges foltok, elbújt állatok.",descEn:"Dark forest roads, icy patches, hidden animals."},
+ {nameHu:"Éjféli apokalipszis",nameEn:"Midnight apocalypse",goal:14,time:320,npcs:13,theme:"city",dark:.46,ice:.4,
+  animals:{dog:6,cat:6,rabbit:3,hedgehog:2,parrot:2,puppy:1,kitten:1},descHu:"Éjfél! Mindenhol tűzijáték. Ments, amennyit bírsz!",descEn:"Midnight! Fireworks everywhere. Rescue as many as you can!"},
+ {nameHu:"Az utolsó mancs",nameEn:"The last paw",goal:5,time:360,npcs:6,theme:"village",dark:.5,ice:.45,special:true,
+  animals:{dog:2,cat:2,rabbit:1,hedgehog:1,puppy:1},descHu:"Egy eltűnt kölyökkutya vár rád valahol a hóban. Találd meg!",descEn:"A lost puppy waits somewhere in the snow. Find it!"}];
+var JOKES=["A Buhanka nem hagy cserben!","Még egy mancs biztonságban!","Petárdázás helyett simogass kutyát!",
+ "A szomszéd már megint rákezdett!","Ez nem taxi, ez mancsmentő!","A Buhanka mindenen átmegy. Majdnem.",
+ "A macska nem kérdezte, hova megyünk.","Jutalomfalat bevetve!","Éjfélkor kezdődik az igazi műszak!",
+ "A négylábú utasok nem fizetnek viteldíjat.","Összkerékhajtás, összmancsos mentés!"];
+var NPC_TYPES=[
+ {hu:"Kapucnis petárdázó",color:"#3a4a8c",hood:true},{hu:"Részeg szilveszterező",color:"#8c3a4a",wobble:true},
+ {hu:"Tűzijáték-rajongó",color:"#c98a1e",rocket:true},{hu:"Utcai bulizó",color:"#3a8c6e"},
+ {hu:"Udvarból durrogtató szomszéd",color:"#6e4a8c"},{hu:"Nagy tűzijátékos ünneplő",color:"#b03a2e",rocket:true}];
+/* ---------- audio ---------- */
+var AC=null,master={},engineOsc=null,engineGain=null,musicTimer=null,musicStep=0;
+function initAudio(){if(AC){if(AC.state==="suspended")AC.resume();return}
+ try{AC=new (window.AudioContext||window.webkitAudioContext)();
+  ["music","engine","ambient","boom"].forEach(function(k){var g=AC.createGain();g.connect(AC.destination);master[k]=g});
+  applyVolumes();
+  engineOsc=AC.createOscillator();engineOsc.type="sawtooth";
+  var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=380;
+  engineGain=AC.createGain();engineGain.gain.value=0;
+  engineOsc.connect(f);f.connect(engineGain);engineGain.connect(master.engine);engineOsc.start();
+  startMusic();
+ }catch(e){AC=null}}
+function applyVolumes(){if(!AC)return;master.music.gain.value=SAVE.settings.music*.5;
+ master.engine.gain.value=SAVE.settings.engine*.9;master.ambient.gain.value=SAVE.settings.ambient;
+ master.boom.gain.value=SAVE.settings.boom}
+function tone(freq,dur,type,vol,bus,slide){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain(),now=AC.currentTime;
+ o.type=type||"sine";o.frequency.setValueAtTime(freq,now);
+ if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(25,slide),now+dur);
+ g.gain.setValueAtTime(vol||.12,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);
+ o.connect(g);g.connect(master[bus||"ambient"]);o.start(now);o.stop(now+dur+.03)}
+function noiseS(dur,vol,freq,bus){if(!AC)return;var n=Math.floor(AC.sampleRate*dur),buf=AC.createBuffer(1,n,AC.sampleRate),
+ d=buf.getChannelData(0);for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+ var s=AC.createBufferSource();s.buffer=buf;var f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=freq||800;
+ var g=AC.createGain();g.gain.value=vol;s.connect(f);f.connect(g);g.connect(master[bus||"boom"]);s.start()}
+var SFX={
+ click:function(){tone(660,.07,"triangle",.08,"ambient")},
+ horn:function(){tone(370,.5,"square",.14,"ambient");tone(466,.5,"square",.11,"ambient")},
+ bark:function(){tone(240,.1,"square",.1,"ambient",130);setTimeout(function(){tone(260,.1,"square",.09,"ambient",140)},140)},
+ meow:function(){tone(720,.32,"sine",.09,"ambient",980)},
+ chirp:function(){tone(1500,.09,"sine",.07,"ambient",2100);setTimeout(function(){tone(1700,.09,"sine",.06,"ambient",2300)},110)},
+ rescue:function(){[523,659,784].forEach(function(f,i){setTimeout(function(){tone(f,.22,"triangle",.13,"ambient")},i*90)})},
+ deliver:function(){[392,523,659,784,1047].forEach(function(f,i){setTimeout(function(){tone(f,.3,"triangle",.13,"ambient")},i*110)})},
+ treat:function(){tone(880,.12,"sine",.09,"ambient",1320)},
+ boom:function(vol){noiseS(.5,.5*(vol||1),420,"boom");tone(66,.45,"sine",.3*(vol||1),"boom",34)},
+ crackle:function(vol){noiseS(.16,.22*(vol||1),2600,"boom")},
+ thud:function(){noiseS(.18,.35,300,"boom");tone(62,.2,"sine",.28,"boom",40)},
+ door:function(){noiseS(.12,.14,600,"ambient");tone(180,.14,"sine",.1,"ambient",90)},
+ radar:function(){tone(1240,.16,"sine",.08,"ambient",1560)},
+ ach:function(){[784,988,1175].forEach(function(f,i){setTimeout(function(){tone(f,.28,"triangle",.12,"ambient")},i*120)})},
+ start:function(){tone(80,.4,"sawtooth",.14,"engine",190);noiseS(.3,.12,700,"engine")}};
+var RIFF=[82.4,0,82.4,98,0,82.4,110,0,82.4,0,82.4,98,123.5,110,98,73.4,
+          82.4,0,82.4,98,0,82.4,110,0,146.8,0,130.8,110,98,110,98,0];
+function startMusic(){if(musicTimer||!AC)return;
+ musicTimer=setInterval(function(){if(!AC||SAVE.settings.music<=0)return;
+  if(G&&G.state!=="play"&&G.state!=="menu")return;
+  var f=RIFF[musicStep%RIFF.length];musicStep++;
+  if(f){tone(f,.17,"sawtooth",.11,"music");tone(f*2,.1,"square",.035,"music")}
+  if(musicStep%4===0)noiseS(.05,.05,6000,"music");
+  if(musicStep%8===4)noiseS(.12,.09,1800,"music");
+ },205)}
+
+/* ---------- game state ---------- */
+var WORLD={w:2600,h:1900};
+var G=null;
+function newState(){return{state:"menu",mode:"campaign",level:1,paused:false,t:0,
+ timeLeft:300,clockMin:23*60+50,score:0,combo:0,bestCombo:0,comboT:0,
+ car:{x:400,y:950,a:0,vx:0,vy:0,steer:0,wheel:0,lights:true,braking:false},
+ fuel:100,fuelMax:100,damage:0,treats:8,treatMax:8,capacity:4,cargo:[],saved:0,bySpecies:{},
+ animals:[],npcs:[],buildings:[],trees:[],parked:[],lamps:[],ice:[],particles:[],zones:[],treatsOnGround:[],
+ tracks:[],snow:[],fireworks:[],camX:0,camY:0,shake:0,toastT:0,jokeT:18,radarT:0,radarPing:0,
+ collisions:0,dist:0,treatsUsed:0,trips:0,cleanTrip:true,dangerCd:0,crashCd:0,safetyCd:0,endT:0,
+ shelter:{x:300,y:300,w:300,h:230},goal:6,totalAnimals:0,finished:false,spawnT:0,hornCd:0}}
+G=newState();
+for(var si=0;si<160;si++)G.snow.push({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.4,v:.012+Math.random()*.04,ph:Math.random()*6.28});
+var toastEl=document.getElementById("toast"),promptEl=document.getElementById("prompt");
+function toast(msg,ms){toastEl.textContent=msg;toastEl.classList.add("show");G.toastT=(ms||2800)/1000}
+function unlockAch(id){if(SAVE.ach[id])return;SAVE.ach[id]=Date.now();persist();
+ var a=ACHS.filter(function(x){return x.id===id})[0];if(!a)return;
+ var el=document.getElementById("achPop");
+ el.innerHTML="<b>🏆 "+(hu()?"Eredmény feloldva":"Achievement unlocked")+"</b><br>"+(hu()?a.hu:a.en);
+ el.style.display="block";SFX.ach();setTimeout(function(){el.style.display="none"},3600)}
+
+/* ---------- world generation ---------- */
+function genWorld(levelIdx,mode){
+ var L=LEVELS[levelIdx-1],rnd=mulberry(levelIdx*7919+(mode==="campaign"?0:mode.length*131));
+ G.buildings=[];G.trees=[];G.parked=[];G.lamps=[];G.ice=[];G.animals=[];G.npcs=[];
+ G.zones=[];G.treatsOnGround=[];G.particles=[];G.tracks=[];G.fireworks=[];
+ WORLD={w:2600,h:1900};
+ G.shelter={x:170,y:150,w:330,h:250};
+ var roadXs=[650,1300,1950],roadYs=[520,1050,1520];
+ G.roadsX=roadXs;G.roadsY=roadYs;
+ function onRoad(x,y,m){m=m||95;for(var i=0;i<roadXs.length;i++)if(Math.abs(x-roadXs[i])<m)return true;
+  for(var j=0;j<roadYs.length;j++)if(Math.abs(y-roadYs[j])<m)return true;return false}
+ function overlaps(x,y,w,h,pad){pad=pad||26;
+  if(x<G.shelter.x+G.shelter.w+pad&&x+w>G.shelter.x-pad&&y<G.shelter.y+G.shelter.h+pad&&y+h>G.shelter.y-pad)return true;
+  for(var i=0;i<G.buildings.length;i++){var b=G.buildings[i];
+   if(x<b.x+b.w+pad&&x+w>b.x-pad&&y<b.y+b.h+pad&&y+h>b.y-pad)return true}return false}
+ var types=L.theme==="panel"?["panel","panel","house","garage","playground"]:
+  L.theme==="city"?["panel","house","pub","church","garage","house"]:
+  L.theme==="forest"?["house","garage","house"]:["house","house","house","garage","pub","church","bus"];
+ var count=L.theme==="forest"?10:26,tries=0;
+ while(G.buildings.length<count&&tries<900){tries++;
+  var type=types[Math.floor(rnd()*types.length)];
+  var bw=type==="panel"?230+rnd()*130:type==="church"?150:130+rnd()*110;
+  var bh=type==="panel"?130+rnd()*70:type==="bus"?60:105+rnd()*80;
+  var bx=90+rnd()*(WORLD.w-bw-180),by=90+rnd()*(WORLD.h-bh-180);
+  if(onRoad(bx+bw/2,by+bh/2,Math.max(bw,bh)/2+55))continue;
+  if(overlaps(bx,by,bw,bh))continue;
+  G.buildings.push({x:bx,y:by,w:bw,h:bh,type:type,seed:rnd()*100,
+   hue:["#7a5c48","#8c6a52","#6e6258","#94765a","#5f6e7a"][Math.floor(rnd()*5)]})}
+ var treeCount=L.theme==="forest"?170:70;tries=0;
+ while(G.trees.length<treeCount&&tries<1600){tries++;
+  var tx=60+rnd()*(WORLD.w-120),ty=60+rnd()*(WORLD.h-120);
+  if(onRoad(tx,ty,72))continue;
+  if(tx>G.shelter.x-40&&tx<G.shelter.x+G.shelter.w+40&&ty>G.shelter.y-40&&ty<G.shelter.y+G.shelter.h+40)continue;
+  var bad=false;for(var i=0;i<G.buildings.length;i++){var b=G.buildings[i];
+   if(tx>b.x-24&&tx<b.x+b.w+24&&ty>b.y-24&&ty<b.y+b.h+24){bad=true;break}}
+  if(!bad)G.trees.push({x:tx,y:ty,r:20+rnd()*17,seed:rnd()*10})}
+ var carCount=L.theme==="panel"||L.theme==="city"?26:12;tries=0;
+ while(G.parked.length<carCount&&tries<700){tries++;
+  var vert=rnd()<.5,rx=vert?roadXs[Math.floor(rnd()*3)]+(rnd()<.5?-72:72):140+rnd()*(WORLD.w-280);
+  var ry=vert?140+rnd()*(WORLD.h-280):roadYs[Math.floor(rnd()*3)]+(rnd()<.5?-72:72);
+  if(rx>G.shelter.x-80&&rx<G.shelter.x+G.shelter.w+80&&ry>G.shelter.y-80&&ry<G.shelter.y+G.shelter.h+80)continue;
+  G.parked.push({x:rx,y:ry,a:vert?Math.PI/2:0,color:["#7a3a3a","#3a5a7a","#6e6e72","#3f6e4a","#8c7a3a"][Math.floor(rnd()*5)]})}
+ roadXs.forEach(function(x){for(var y=180;y<WORLD.h;y+=330)G.lamps.push({x:x-88,y:y})});
+ roadYs.forEach(function(y){for(var x=240;x<WORLD.w;x+=380)G.lamps.push({x:x,y:y-88})});
+ var iceN=Math.round(4+L.ice*10);
+ for(var ii=0;ii<iceN;ii++)G.ice.push({x:150+rnd()*(WORLD.w-300),y:150+rnd()*(WORLD.h-300),rx:90+rnd()*150,ry:55+rnd()*80});
+ function freeSpot(minShelter){for(var k=0;k<200;k++){var x=110+rnd()*(WORLD.w-220),y=110+rnd()*(WORLD.h-220);
+   if(dist(x,y,G.shelter.x+165,G.shelter.y+125)<(minShelter||420))continue;
+   var bad2=false;for(var i=0;i<G.buildings.length;i++){var b=G.buildings[i];
+    if(x>b.x-30&&x<b.x+b.w+30&&y>b.y-30&&y<b.y+b.h+30){bad2=true;break}}
+   if(!bad2)return{x:x,y:y}}return{x:1300,y:950}}
+ var aid=0;
+ Object.keys(L.animals).forEach(function(sp){for(var n=0;n<L.animals[sp];n++){
+   var s=freeSpot(sp==="puppy"&&L.special?1100:430);
+   G.animals.push(makeAnimal(sp,s.x,s.y,aid++))}});
+ G.totalAnimals=G.animals.length;
+ for(var ni=0;ni<L.npcs;ni++){var ns=freeSpot(360);var tp=NPC_TYPES[ni%NPC_TYPES.length];
+  G.npcs.push({x:ns.x,y:ns.y,a:rnd()*6.28,speed:34+rnd()*30,type:tp,state:"wander",t:rnd()*4,
+   throwT:3+rnd()*7,calmT:0,wob:rnd()*10})}
+ G.car.x=G.shelter.x+G.shelter.w+150;G.car.y=G.shelter.y+150;G.car.a=0;G.car.vx=0;G.car.vy=0;
+ G.camX=G.car.x-W/2;G.camY=G.car.y-H/2;
+}
+function makeAnimal(sp,x,y,id){var s=SPECIES[sp];
+ return{id:id,sp:sp,x:x,y:y,a:Math.random()*6.28,vx:0,vy:0,fear:22+Math.random()*30,state:"alert",
+  t:Math.random()*3,wanderA:Math.random()*6.28,anim:Math.random()*10,hidden:sp==="cat"||sp==="kitten"?Math.random()<.35:false,
+  rescued:false,delivered:false,calmBoost:0,pts:s.pts,flash:0}}
+function spawnAnimal(){var pool=["dog","cat","dog","cat","rabbit","hedgehog","parrot","puppy","kitten"];
+ var sp=pool[Math.floor(Math.random()*pool.length)];
+ for(var k=0;k<80;k++){var x=120+Math.random()*(WORLD.w-240),y=120+Math.random()*(WORLD.h-240);
+  if(dist(x,y,G.car.x,G.car.y)<520)continue;
+  var bad=false;for(var i=0;i<G.buildings.length;i++){var b=G.buildings[i];
+   if(x>b.x-26&&x<b.x+b.w+26&&y>b.y-26&&y<b.y+b.h+26){bad=true;break}}
+  if(!bad){G.animals.push(makeAnimal(sp,x,y,Date.now()+k));G.totalAnimals++;return}}}
+/* ---------- start / end ---------- */
+function startGame(mode,level){
+ initAudio();var keepSnow=G.snow;
+ G=newState();G.snow=keepSnow;G.mode=mode;G.level=level;G.state="play";
+ var L=LEVELS[level-1];
+ G.goal=mode==="campaign"||mode==="hardcore"?L.goal:9999;
+ G.timeLeft=mode==="timetrial"?300:mode==="free"||mode==="endless"?99999:L.time;
+ if(mode==="hardcore")G.timeLeft=L.time;
+ G.capacity=4+upg("carrier");
+ G.fuelMax=100*(1+upg("tank")*.35);G.fuel=G.fuelMax*(mode==="hardcore"?.62:1);
+ G.treatMax=8+upg("feeder")*3;G.treats=G.treatMax;
+ genWorld(level,mode);
+ hideScreens();document.getElementById("hud").classList.add("on");
+ updateTouchVisibility();SFX.start();
+ toast(hu()?("23:50 — "+L.nameHu+". "+L.descHu):("23:50 — "+L.nameEn+". "+L.descEn),4200);
+ updateMission();persistContinue();
+}
+function persistContinue(){if(G.state==="play"){SAVE.cont={mode:G.mode,level:G.level,score:G.score,saved:G.saved};persist()}}
+function rankFor(n){if(n>=200)return hu()?"A mancsok őrangyala":"Guardian angel of paws";
+ if(n>=100)return hu()?"Az UAZ legendája":"Legend of the UAZ";
+ if(n>=51)return hu()?"A petárdázók réme":"Terror of firecracker fans";
+ if(n>=26)return hu()?"Szilveszteri hős":"New Year's Eve hero";
+ if(n>=11)return hu()?"Mancsvédő":"Paw protector";return hu()?"Kezdő állatmentő":"Beginner rescuer"}
+function endGame(won,reason){
+ if(G.state!=="play")return;G.state="over";G.won=won;G.endReason=reason||"";
+ document.getElementById("hud").classList.remove("on");
+ document.getElementById("touch").classList.remove("on");promptEl.style.display="none";
+ if(won&&G.mode==="campaign"){
+  var bonus=2500;if(G.saved>=G.totalAnimals&&G.totalAnimals>0)G.score+=bonus;
+  if(G.collisions===0){G.score+=500;unlockAch("nodamage")}
+  SAVE.unlocked=Math.max(SAVE.unlocked,Math.min(6,G.level+1));SAVE.levelsDone++;
+  if(SAVE.levelsDone>=3)unlockAch("master");
+  if(G.level===6)unlockAch("lastpaw");
+ }
+ var earned=Math.max(0,Math.round(G.score));
+ SAVE.bank+=earned;SAVE.bestScore=Math.max(SAVE.bestScore,earned);
+ SAVE.bestSaved=Math.max(SAVE.bestSaved,G.saved);
+ if(earned>=25000)unlockAch("legend");
+ if(SAVE.totalSaved>=100)unlockAch("hundred");
+ SAVE.cont=null;persist();
+ showEndScreen(won,earned);
+ if(won)SFX.deliver();
+}
+function checkWin(){
+ if(G.mode==="campaign"||G.mode==="hardcore"){
+  var L=LEVELS[G.level-1];
+  if(L.special){var pup=G.animals.filter(function(a){return a.sp==="puppy"})[0];
+   if(pup&&pup.delivered&&G.saved>=3)endGame(true);return}
+  if(G.saved>=G.goal)endGame(true);
+ }
+}
+
+/* ---------- input ---------- */
+var keys={},touch={gas:false,brake:false,hand:false,joyX:0,joyY:0,joyActive:false};
+addEventListener("keydown",function(e){
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0)e.preventDefault();
+ if(rebindAction){SAVE.settings.keys[rebindAction]=e.code;rebindAction=null;persist();showSettings();return}
+ if(e.repeat)return;keys[e.code]=true;
+ if(G.state!=="play")return;
+ var K=SAVE.settings.keys;
+ if(e.code===K.rescue)tryRescue();
+ else if(e.code===K.treat)dropTreat();
+ else if(e.code===K.light)toggleLights();
+ else if(e.code===K.horn)honk();
+ else if(e.code===K.radar)radarPing();
+ else if(e.code===K.map)toggleBigMap();
+ else if(e.code==="Escape"){if(bigMapOn)toggleBigMap(false);else togglePause()}
+});
+addEventListener("keyup",function(e){keys[e.code]=false});
+function toggleLights(){G.car.lights=!G.car.lights;SFX.click();
+ toast(G.car.lights?(hu()?"Reflektor bekapcsolva":"Spotlight on"):(hu()?"Reflektor kikapcsolva":"Spotlight off"),1400)}
+function honk(){if(G.hornCd>0)return;G.hornCd=.6;SFX.horn();
+ G.animals.forEach(function(a){if(!a.rescued&&dist(a.x,a.y,G.car.x,G.car.y)<330){a.fear=clamp(a.fear+34,0,100);a.state="flee";a.t=1.6}});
+ G.npcs.forEach(function(n){if(dist(n.x,n.y,G.car.x,G.car.y)<300){n.calmT=Math.max(n.calmT,7);n.state="warned"}});
+ toast(hu()?"Duda! A petárdázók egy kicsit leálltak — az állatok viszont megijedtek.":
+          "Horn! The firecracker fans paused — but the animals got scared.",2400)}
+function radarPing(){G.radarPing=1.6;G.radarT=0;SFX.radar();
+ var near=nearestAnimal();
+ if(near)toast((hu()?"Radar: ":"Radar: ")+(hu()?SPECIES[near.sp].hu:SPECIES[near.sp].en)+" — "+
+  Math.round(dist(near.x,near.y,G.car.x,G.car.y)/10)+" m",1800)}
+var bigMapOn=false;
+function toggleBigMap(force){bigMapOn=force!==undefined?force:!bigMapOn;
+ document.getElementById("bigMapWrap").classList.toggle("on",bigMapOn);if(bigMapOn)drawBigMap()}
+document.getElementById("bigMapWrap").addEventListener("click",function(){toggleBigMap(false)});
+function togglePause(force){if(G.state!=="play")return;
+ G.paused=force!==undefined?force:!G.paused;
+ if(G.paused)showPause();else hideScreens()}
+document.getElementById("pauseBtnHud").addEventListener("click",function(){togglePause()});
+function bindBtn(id,on,off){var el=document.getElementById(id);
+ el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(err){}
+  el.classList.add("held");on()});
+ ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+  el.addEventListener(ev,function(){el.classList.remove("held");if(off)off()})});
+ el.addEventListener("contextmenu",function(e){e.preventDefault()})}
+bindBtn("gasBtn",function(){touch.gas=true},function(){touch.gas=false});
+bindBtn("brakeBtn",function(){touch.brake=true},function(){touch.brake=false});
+bindBtn("handBtn",function(){touch.hand=true},function(){touch.hand=false});
+bindBtn("rescueBtn",function(){tryRescue()});
+bindBtn("treatBtn",function(){dropTreat()});
+bindBtn("radarBtn",function(){radarPing()});
+bindBtn("lightBtn",function(){toggleLights()});
+(function(){var joy=document.getElementById("joy"),knob=document.getElementById("joyKnob"),pid=null;
+ function move(e){var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  var dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);
+  var m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}
+  touch.joyX=dx;touch.joyY=dy;
+  knob.style.transform="translate(calc(-50% + "+dx*38+"px),calc(-50% + "+dy*38+"px))"}
+ joy.addEventListener("pointerdown",function(e){e.preventDefault();pid=e.pointerId;touch.joyActive=true;
+  try{joy.setPointerCapture(pid)}catch(err){}move(e)});
+ joy.addEventListener("pointermove",function(e){if(e.pointerId===pid)move(e)});
+ function end(e){if(e.pointerId!==pid)return;pid=null;touch.joyActive=false;touch.joyX=0;touch.joyY=0;
+  knob.style.transform="translate(-50%,-50%)"}
+ joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end)})();
+function updateTouchVisibility(){
+ var isTouch=matchMedia("(pointer:coarse)").matches||"ontouchstart" in window;
+ document.getElementById("touch").classList.toggle("on",isTouch&&G.state==="play"&&!G.paused);
+ var s=SAVE.settings.btnScale;
+ ["gasBtn","brakeBtn","rescueBtn","treatBtn","handBtn","radarBtn","lightBtn"].forEach(function(id){
+  document.getElementById(id).style.transform="scale("+s+")"});
+ document.getElementById("joy").style.transform="scale("+s+")";
+}
+
+/* ---------- rescue mechanics ---------- */
+function carSpeed(){return Math.hypot(G.car.vx,G.car.vy)}
+function nearestAnimal(){var best=null,bd=1e9;
+ G.animals.forEach(function(a){if(a.rescued)return;var d=dist(a.x,a.y,G.car.x,G.car.y);
+  if(d<bd){bd=d;best=a}});return best}
+function rescueCandidate(){var best=null,bd=105;
+ G.animals.forEach(function(a){if(a.rescued)return;var d=dist(a.x,a.y,G.car.x,G.car.y);
+  if(d<bd){bd=d;best=a}});return best}
+function tryRescue(){if(G.state!=="play"||G.paused)return;
+ if(G.cargo.length>=G.capacity){toast(t("full"));SFX.thud();return}
+ var a=rescueCandidate();
+ if(!a){toast(hu()?"Nincs állat a közelben. Kövesd a radart és a nyilat!":"No animal nearby. Follow the radar and arrow!");return}
+ if(carSpeed()>55){toast(hu()?"Túl gyorsan mész! Állj meg szinte teljesen a mentéshez.":"Too fast! Nearly stop to rescue.");return}
+ if(a.fear>62&&a.state!=="attracted"){
+  toast(hu()?"Túl ijedt még. Várj, vagy dobj le jutalomfalatot (R)!":"Still too scared. Wait, or drop a treat (R)!");return}
+ a.rescued=true;a.state="inCar";G.cargo.push(a);SFX.rescue();SFX.door();
+ if(a.sp==="dog"||a.sp==="puppy")SFX.bark();if(a.sp==="cat"||a.sp==="kitten")SFX.meow();
+ if(a.sp==="parrot")SFX.chirp();
+ burst(a.x,a.y,16,["#ffd75e","#a8e063","#fff"],130,.8,4);
+ toast((hu()?SPECIES[a.sp].hu:SPECIES[a.sp].en)+(hu()?" biztonságban a Buhankában! (":" is safe in the Buhanka! (")+
+  G.cargo.length+"/"+G.capacity+") "+JOKES[Math.floor(Math.random()*JOKES.length)],3000);
+ updateMission()}
+function dropTreat(){if(G.state!=="play"||G.paused)return;
+ if(G.treats<=0){toast(hu()?"Elfogyott a jutalomfalat! A menhelyen pótolhatod.":"No treats left! Restock at the shelter.");return}
+ G.treats--;G.treatsUsed++;SFX.treat();
+ var bx=G.car.x-Math.cos(G.car.a)*62,by=G.car.y-Math.sin(G.car.a)*62;
+ G.treatsOnGround.push({x:bx,y:by,t:26});
+ toast(hu()?"Jutalomfalat bevetve!":"Treat deployed!",1500);updateMission()}
+function deliverCargo(){
+ if(!G.cargo.length)return;
+ var full=G.cargo.length>=G.capacity,gained=0;
+ G.cargo.forEach(function(a){a.delivered=true;gained+=a.pts;
+  G.bySpecies[a.sp]=(G.bySpecies[a.sp]||0)+1;
+  SAVE.bySpecies[a.sp]=(SAVE.bySpecies[a.sp]||0)+1;SAVE.totalSaved++;G.saved++;
+  if(a.sp==="puppy"||a.sp==="kitten")gained+=500;
+  burst(G.shelter.x+165,G.shelter.y+150,12,["#ffd75e","#ffb3d9","#a8e063"],150,1,4)});
+ G.combo++;G.comboT=45;G.bestCombo=Math.max(G.bestCombo,G.combo);
+ var comboBonus=(G.combo-1)*150;gained+=comboBonus;
+ if(full){gained+=1000;unlockAch("full")}
+ if(G.cleanTrip&&G.trips>0||G.cleanTrip&&G.saved>0)gained+=0;
+ if(G.cleanTrip)gained+=250;
+ G.score+=gained;G.trips++;G.cleanTrip=true;G.cargo=[];
+ SFX.deliver();
+ if(SAVE.totalSaved>=1)unlockAch("first");
+ if((SAVE.bySpecies.cat||0)+(SAVE.bySpecies.kitten||0)>=10)unlockAch("catmagnet");
+ if((SAVE.bySpecies.dog||0)+(SAVE.bySpecies.puppy||0)>=10)unlockAch("dogfriend");
+ if((SAVE.bySpecies.hedgehog||0)>=3)unlockAch("hedge");
+ if(G.clockMin>=1440)unlockAch("midnight");
+ toast((hu()?"Leszállítva! +":"Delivered! +")+gained+" "+t("points")+
+  (full?(hu()?" (tele rakomány bónusz!)":" (full load bonus!)"):"")+
+  (G.combo>1?" · Combo ×"+G.combo:""),3600);
+ G.fuel=G.fuelMax;G.damage=Math.max(0,G.damage-55);G.treats=G.treatMax;
+ updateMission();persist();persistContinue();checkWin();
+}
+function burst(x,y,n,colors,speed,life,size){
+ if(!SAVE.settings.particles||SAVE.settings.quality==="low")n=Math.ceil(n/3);
+ for(var i=0;i<n;i++){var a=Math.random()*6.28,sp=speed*(.3+Math.random()*.7);
+  G.particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30,life:life*(.5+Math.random()*.5),
+   max:life,size:size*(.5+Math.random()*.8),color:colors[i%colors.length],grav:170})}}
+/* ---------- simulation ---------- */
+function onIce(x,y){for(var i=0;i<G.ice.length;i++){var z=G.ice[i];
+ var dx=(x-z.x)/z.rx,dy=(y-z.y)/z.ry;if(dx*dx+dy*dy<1)return true}return false}
+function collideCircle(x,y,r){
+ x=clamp(x,r+8,WORLD.w-r-8);y=clamp(y,r+8,WORLD.h-r-8);
+ var hit=false;
+ for(var i=0;i<G.buildings.length;i++){var b=G.buildings[i];
+  var cx=clamp(x,b.x,b.x+b.w),cy=clamp(y,b.y,b.y+b.h),d=dist(x,y,cx,cy);
+  if(d<r){hit=true;if(d<.01){y=b.y-r}else{x=cx+(x-cx)/d*r;y=cy+(y-cy)/d*r}}}
+ for(var j=0;j<G.trees.length;j++){var tr=G.trees[j],d2=dist(x,y,tr.x,tr.y),rr=r+tr.r*.45;
+  if(d2<rr&&d2>.01){hit=true;x=tr.x+(x-tr.x)/d2*rr;y=tr.y+(y-tr.y)/d2*rr}}
+ for(var k=0;k<G.parked.length;k++){var p=G.parked[k],d3=dist(x,y,p.x,p.y);
+  if(d3<r+34&&d3>.01){hit=true;x=p.x+(x-p.x)/d3*(r+34);y=p.y+(y-p.y)/d3*(r+34)}}
+ return{x:x,y:y,hit:hit}}
+function step(dt){
+ G.t+=dt;
+ if(G.toastT>0){G.toastT-=dt;if(G.toastT<=0)toastEl.classList.remove("show")}
+ if(G.state==="menu"){menuScene(dt);return}
+ if(G.state!=="play"||G.paused)return;
+ var car=G.car,L=LEVELS[G.level-1];
+ /* clock: 23:50 start, 1 game-min per ~7.5 real sec in campaign */
+ G.clockMin+=dt*(G.mode==="free"?0.05:0.133);
+ if(G.timeLeft<90000){G.timeLeft-=dt;
+  if(G.timeLeft<=0){G.timeLeft=0;
+   if(G.mode==="timetrial"||G.mode==="endless")endGame(G.saved>0,"time");
+   else endGame(false,"time");return}}
+ if(G.hornCd>0)G.hornCd-=dt;if(G.crashCd>0)G.crashCd-=dt;
+ if(G.dangerCd>0)G.dangerCd-=dt;if(G.safetyCd>0)G.safetyCd-=dt;
+ if(G.comboT>0){G.comboT-=dt;if(G.comboT<=0)G.combo=0}
+ G.jokeT-=dt;if(G.jokeT<=0){G.jokeT=26+Math.random()*20;
+  if(G.toastT<=0)toast(JOKES[Math.floor(Math.random()*JOKES.length)],2600)}
+ /* radar auto-ping */
+ G.radarT+=dt;var pingEvery=7-upg("radar")*1.1;
+ if(G.radarT>pingEvery){G.radarT=0;G.radarPing=Math.max(G.radarPing,.9)}
+ if(G.radarPing>0)G.radarPing-=dt;
+ /* --- driving --- */
+ var gas=keys["KeyW"]||keys["ArrowUp"]||touch.gas;
+ var brake=keys["KeyS"]||keys["ArrowDown"]||touch.brake;
+ var left=keys["KeyA"]||keys["ArrowLeft"],right=keys["KeyD"]||keys["ArrowRight"];
+ var hand=keys["Space"]||touch.hand;
+ if(touch.joyActive&&(Math.abs(touch.joyX)>.18||Math.abs(touch.joyY)>.18)){
+  var targetA=Math.atan2(touch.joyY,touch.joyX);
+  var da=angDiff(targetA,car.a);
+  car.steer=clamp(da*1.6,-1,1);
+  if(Math.abs(da)<2.4)gas=true;else brake=true;
+ }else car.steer=(left?-1:0)+(right?1:0);
+ var ice=onIce(car.x,car.y);
+ var grip=(ice?.16:.34)+upg("tires")*.045;if(G.mode==="hardcore")grip*=.72;
+ var fwdX=Math.cos(car.a),fwdY=Math.sin(car.a);
+ var fwdSpeed=car.vx*fwdX+car.vy*fwdY;
+ var latX=car.vx-fwdX*fwdSpeed,latY=car.vy-fwdY*fwdSpeed;
+ var enginePow=(265+upg("engine")*34)*(G.damage>82?.68:1);
+ var maxFwd=330+upg("engine")*22;
+ car.braking=!!brake&&fwdSpeed>12;
+ if(G.fuel>0){
+  if(gas&&fwdSpeed<maxFwd){car.vx+=fwdX*enginePow*dt;car.vy+=fwdY*enginePow*dt;G.fuel-=dt*(G.mode==="hardcore"?.5:.34)}
+  if(brake){if(fwdSpeed>14){car.vx-=fwdX*430*dt;car.vy-=fwdY*430*dt}
+   else if(fwdSpeed>-118){car.vx-=fwdX*190*dt;car.vy-=fwdY*190*dt;G.fuel-=dt*.2}}
+  G.fuel-=dt*.045;
+ }else if(carSpeed()<8&&G.cargo.length===0){
+  /* out of fuel away from shelter: tow back, time penalty */
+  car.x=G.shelter.x+G.shelter.w+150;car.y=G.shelter.y+150;car.vx=car.vy=0;G.fuel=G.fuelMax*.4;
+  G.score=Math.max(0,G.score-300);toast(hu()?"Kifogyott az üzemanyag! Vontatás a menhelyre (−300 pont).":
+   "Out of fuel! Towed to the shelter (−300 points).",3600);SFX.thud();
+ }
+ G.fuel=clamp(G.fuel,0,G.fuelMax);
+ var steerAuthority=clamp(Math.abs(fwdSpeed)/90,0,1)*(fwdSpeed<0?-1:1);
+ car.a+=car.steer*2.05*steerAuthority*dt*(hand?1.35:1);
+ var latKill=hand?grip*.32:grip;
+ car.vx-=latX*Math.min(1,latKill*dt*7);car.vy-=latY*Math.min(1,latKill*dt*7);
+ var drag=hand?.86:(ice?.24:.42);
+ car.vx-=car.vx*drag*dt;car.vy-=car.vy*drag*dt;
+ var sp=carSpeed();
+ if(sp>430){car.vx*=430/sp;car.vy*=430/sp;sp=430}
+ var oldX=car.x,oldY=car.y;
+ car.x+=car.vx*dt;car.y+=car.vy*dt;
+ var col=collideCircle(car.x,car.y,40);
+ if(col.hit){
+  var impact=sp;
+  car.x=col.x;car.y=col.y;
+  if(impact>95&&G.crashCd<=0){G.crashCd=1.1;G.collisions++;G.cleanTrip=false;G.combo=0;
+   var dmg=(impact-80)*.085*(1-upg("body")*.13)*(1-upg("suspension")*.08)*(G.mode==="hardcore"?1.6:1);
+   G.damage=clamp(G.damage+dmg,0,100);G.score=Math.max(0,G.score-100);
+   G.shake=SAVE.settings.shake?Math.min(13,impact*.035):0;SFX.thud();
+   burst(car.x+fwdX*44,car.y+fwdY*44,14,["#fff","#c9d4e2","#8fae6b"],170,.7,4);
+   toast(hu()?"Ütközés! −100 pont. A Buhanka bírja, de nem örül.":"Crash! −100 points. The Buhanka survives, unimpressed.",2400);
+   if(G.damage>=100){G.damage=72;car.x=G.shelter.x+G.shelter.w+150;car.y=G.shelter.y+150;
+    G.score=Math.max(0,G.score-500);toast(hu()?"A Buhanka lerobbant — vontatás és gyorsjavítás a menhelyen (−500).":
+     "The Buhanka broke down — tow and quick repair at the shelter (−500).",3800)}
+  }
+  car.vx*=.32;car.vy*=.32;
+ }
+ car.wheel+=fwdSpeed*dt/17;
+ G.dist+=dist(oldX,oldY,car.x,car.y)/52;SAVE.totalDist+=dist(oldX,oldY,car.x,car.y)/52000;
+ if(SAVE.totalDist>=10)unlockAch("snowking");
+ /* tracks + exhaust */
+ if(sp>26&&SAVE.settings.quality!=="low"){
+  G.tracks.push({x:car.x-fwdX*34-fwdY*17,y:car.y-fwdY*34+fwdX*17,t:7});
+  G.tracks.push({x:car.x-fwdX*34+fwdY*17,y:car.y-fwdY*34-fwdX*17,t:7});
+  if(G.tracks.length>420)G.tracks.splice(0,G.tracks.length-420);
+ }
+ if(Math.random()<dt*(gas?24:8))
+  G.particles.push({x:car.x-fwdX*58,y:car.y-fwdY*58,vx:-car.vx*.22+(Math.random()-.5)*24,
+   vy:-car.vy*.22-14,life:1,max:1,size:5+Math.random()*6,color:"rgba(170,182,200,.55)",grav:-26});
+ if(ice&&sp>130&&Math.random()<dt*20)
+  G.particles.push({x:car.x-fwdX*36,y:car.y-fwdY*36,vx:(Math.random()-.5)*170,vy:(Math.random()-.5)*170,
+   life:.55,max:.55,size:3.4,color:"#d8f2ff",grav:60});
+ /* shelter zone */
+ var inShelter=car.x>G.shelter.x-30&&car.x<G.shelter.x+G.shelter.w+60&&
+               car.y>G.shelter.y-30&&car.y<G.shelter.y+G.shelter.h+60;
+ if(inShelter&&sp<70){
+  if(G.cargo.length)deliverCargo();
+  G.fuel=Math.min(G.fuelMax,G.fuel+dt*26);
+  G.damage=Math.max(0,G.damage-dt*7);
+  if(G.treats<G.treatMax&&Math.random()<dt*2)G.treats++;
+ }
+ /* --- animals AI --- */
+ var scareR=215-upg("insulation")*26;
+ G.animals.forEach(function(a){
+  if(a.rescued)return;var S=SPECIES[a.sp];a.anim+=dt*(2+Math.hypot(a.vx,a.vy)*.06);
+  if(a.flash>0)a.flash-=dt;
+  var dCar=dist(a.x,a.y,car.x,car.y);
+  /* fear sources */
+  if(dCar<scareR){var approach=sp>150?46:sp>70?20:sp>26?6:-4;
+   a.fear=clamp(a.fear+approach*S.fear*(1-dCar/scareR)*dt*(G.mode==="hardcore"?1.35:1),0,100)}
+  else a.fear=clamp(a.fear-dt*4.6*S.calm,0,100);
+  if(a.calmBoost>0){a.calmBoost-=dt;a.fear=clamp(a.fear-dt*26,0,100)}
+  /* treat attraction */
+  var treat=null,td=250+upg("feeder")*45;
+  G.treatsOnGround.forEach(function(tr){var d=dist(a.x,a.y,tr.x,tr.y);if(d<td){td=d;treat=tr}});
+  var wantX=0,wantY=0,wantSpeed=0;
+  if(a.sp==="hedgehog"&&a.fear>55){a.state="hidden";wantSpeed=0}
+  else if(treat&&a.fear<88){a.state="attracted";
+   if(td>26){wantX=(treat.x-a.x)/td;wantY=(treat.y-a.y)/td;wantSpeed=S.speed*.62}
+   a.fear=clamp(a.fear-dt*15,0,100);a.calmBoost=Math.max(a.calmBoost,2.2)}
+  else if(a.fear>58||(dCar<130&&sp>120)){a.state="flee";
+   var ax=(a.x-car.x)/(dCar||1),ay=(a.y-car.y)/(dCar||1);
+   if(a.sp==="cat"||a.sp==="kitten"){var zig=Math.sin(G.t*5+a.id*2.4)*.85;
+    var px=-ay,py=ax;ax+=px*zig;ay+=py*zig;var m=Math.hypot(ax,ay);ax/=m;ay/=m}
+   if(a.sp==="rabbit"&&Math.random()<dt*2.2)a.wanderA=Math.atan2(ay,ax)+(Math.random()-.5)*1.9;
+   if(a.sp==="rabbit"){ax=Math.cos(a.wanderA);ay=Math.sin(a.wanderA)}
+   wantX=ax;wantY=ay;wantSpeed=S.speed*(a.fear>82?1.18:.95);
+   a.hidden=false;
+  }else if(a.fear>30){a.state="alert";a.t-=dt;
+   if(a.t<=0){a.t=1.4+Math.random()*2.4;a.wanderA=Math.random()*6.28}
+   wantX=Math.cos(a.wanderA);wantY=Math.sin(a.wanderA);wantSpeed=S.speed*.3;
+  }else{a.state=a.hidden?"hidden":"calm";a.t-=dt;
+   if(a.t<=0){a.t=2+Math.random()*3;a.wanderA=Math.random()*6.28;a.hidden=false}
+   wantX=Math.cos(a.wanderA);wantY=Math.sin(a.wanderA);wantSpeed=a.hidden?0:S.speed*.18}
+  var accel=a.state==="flee"?3.4:2.1;
+  a.vx=lerp(a.vx,wantX*wantSpeed,Math.min(1,accel*dt));
+  a.vy=lerp(a.vy,wantY*wantSpeed,Math.min(1,accel*dt));
+  a.x+=a.vx*dt;a.y+=a.vy*dt;
+  if(Math.hypot(a.vx,a.vy)>8)a.a=Math.atan2(a.vy,a.vx);
+  var ac=collideCircle(a.x,a.y,13);a.x=ac.x;a.y=ac.y;
+  /* safety stop: never run over an animal */
+  if(dCar<58&&sp>60&&G.safetyCd<=0){G.safetyCd=2.4;G.collisions++;G.cleanTrip=false;
+   G.score=Math.max(0,G.score-200);car.vx*=.18;car.vy*=.18;SFX.thud();
+   a.fear=clamp(a.fear+42,0,100);a.state="flee";
+   toast(hu()?"Biztonsági megállás! Veszélyes vezetés: −200 pont. Az állat sértetlen.":
+    "Safety stop! Dangerous driving: −200 points. The animal is unharmed.",3200)}
+  else if(dCar<190&&sp>265&&G.dangerCd<=0){G.dangerCd=5;G.score=Math.max(0,G.score-200);
+   toast(hu()?"Veszélyes vezetés állat közelében: −200 pont!":"Dangerous driving near an animal: −200 points!",2600)}
+ });
+ G.treatsOnGround=G.treatsOnGround.filter(function(tr){tr.t-=dt;return tr.t>0});
+ /* --- NPCs --- */
+ var midnightBoost=G.clockMin>=1436?1.55:1;
+ G.npcs.forEach(function(n){
+  n.wob+=dt*6;var dCar=dist(n.x,n.y,car.x,car.y);
+  if(n.calmT>0){n.calmT-=dt;n.state=n.calmT>0?"warned":"wander"}
+  if(dCar<150&&sp>40){var ax=(n.x-car.x)/(dCar||1),ay=(n.y-car.y)/(dCar||1);
+   n.x+=ax*150*dt;n.y+=ay*150*dt;n.a=Math.atan2(ay,ax);n.state="dodge"}
+  else if(n.state==="dodge")n.state="wander";
+  else{n.t-=dt;if(n.t<=0){n.t=2+Math.random()*3.4;n.a=Math.random()*6.28}
+   var wob=n.type.wobble?Math.sin(n.wob)*.5:0;
+   n.x+=Math.cos(n.a+wob)*n.speed*dt;n.y+=Math.sin(n.a+wob)*n.speed*dt;
+   var nc=collideCircle(n.x,n.y,15);n.x=nc.x;n.y=nc.y}
+  if(dCar<52&&sp>55&&G.safetyCd<=0){G.safetyCd=2.4;car.vx*=.15;car.vy*=.15;SFX.thud();
+   G.score=Math.max(0,G.score-200);n.calmT=8;
+   toast(hu()?"Biztonsági megállás! Senkit nem ütünk el — még a petárdázót sem. −200 pont.":
+    "Safety stop! We hit nobody — not even firecracker fans. −200 points.",3200)}
+  n.throwT-=dt*midnightBoost;
+  if(n.throwT<=0&&n.calmT<=0&&dCar>190){
+   n.throwT=(6+Math.random()*8)/(G.mode==="hardcore"?1.5:1);
+   var tx=n.x+Math.cos(n.a)*(90+Math.random()*130)+(Math.random()-.5)*70;
+   var ty=n.y+Math.sin(n.a)*(90+Math.random()*130)+(Math.random()-.5)*70;
+   tx=clamp(tx,50,WORLD.w-50);ty=clamp(ty,50,WORLD.h-50);
+   G.zones.push({x:tx,y:ty,r:n.type.rocket?118:88,t:1.15,rocket:!!n.type.rocket});
+  }
+ });
+ /* danger zones explode */
+ for(var zi=G.zones.length-1;zi>=0;zi--){var z=G.zones[zi];z.t-=dt;
+  if(z.t<=0){G.zones.splice(zi,1);explode(z)}}
+ /* endless / free respawn */
+ if(G.mode==="endless"||G.mode==="free"||G.mode==="timetrial"){
+  var alive=G.animals.filter(function(a){return!a.rescued}).length;
+  G.spawnT-=dt;
+  if(alive<9&&G.spawnT<=0){G.spawnT=G.mode==="endless"?7:11;spawnAnimal();
+   toast(hu()?"Újabb elszökött állatról érkezett bejelentés!":"Another escaped animal reported!",2200)}
+ }
+ /* ambient fireworks near midnight */
+ if(Math.random()<dt*(G.clockMin>=1438?.85:.16))
+  launchFirework(car.x+(Math.random()-.5)*1500,car.y-260-Math.random()*320);
+ updateFx(dt);
+ /* camera */
+ var look=clamp(sp*.32,0,120);
+ var tx2=car.x+Math.cos(car.a)*look-W/2,ty2=car.y+Math.sin(car.a)*look-H/2;
+ G.camX=lerp(G.camX,tx2,Math.min(1,dt*4.2));G.camY=lerp(G.camY,ty2,Math.min(1,dt*4.2));
+ G.shake=Math.max(0,G.shake-dt*30);
+ /* engine sound */
+ if(AC&&engineGain){engineGain.gain.value=lerp(engineGain.gain.value,.026+(gas?.03:0),Math.min(1,dt*6));
+  engineOsc.frequency.value=lerp(engineOsc.frequency.value,50+sp*.24+(gas?24:0),Math.min(1,dt*7))}
+ /* rescue prompt */
+ var cand=rescueCandidate(),showP=false;
+ if(cand&&G.cargo.length<G.capacity){
+  if(sp>55)promptEl.textContent=hu()?"Lassíts szinte állóra a mentéshez!":"Slow to almost a stop to rescue!";
+  else if(cand.fear>62&&cand.state!=="attracted")
+   promptEl.textContent=hu()?"Ijedt állat — jutalomfalat: R · vagy várj mellette nyugodtan":
+    "Scared animal — treat: R · or wait calmly beside it";
+  else promptEl.textContent=t("rescuePrompt")+" — "+(hu()?SPECIES[cand.sp].hu:SPECIES[cand.sp].en);
+  showP=true;
+ }else if(G.cargo.length>=G.capacity){promptEl.textContent=t("full");showP=true}
+ promptEl.style.display=showP?"block":"none";
+ updateHUD();
+ if(bigMapOn)drawBigMap();
+}
+function explode(z){
+ var dCar=dist(z.x,z.y,G.car.x,G.car.y);
+ var vol=clamp(1-dCar/1100,.08,1);
+ SFX.boom(vol);if(z.rocket)setTimeout(function(){SFX.crackle(vol)},180);
+ burst(z.x,z.y,z.rocket?44:30,["#ffb03a","#ff5d3d","#ffd75e","#fff"],z.rocket?340:260,.85,4.5);
+ burst(z.x,z.y,10,["rgba(160,170,190,.6)"],80,1.5,10);
+ if(SAVE.settings.flash)G.flashT=.14;
+ if(dCar<420&&SAVE.settings.shake)G.shake=Math.max(G.shake,(1-dCar/420)*7);
+ G.animals.forEach(function(a){if(a.rescued)return;var d=dist(a.x,a.y,z.x,z.y);
+  if(d<430){a.fear=clamp(a.fear+(1-d/430)*62*SPECIES[a.sp].fear,0,100);
+   a.state="flee";a.wanderA=Math.atan2(a.y-z.y,a.x-z.x);a.flash=.5;a.hidden=false}});
+ if(dCar<z.r){G.damage=clamp(G.damage+(z.rocket?7:4)*(1-upg("body")*.12),0,100);
+  G.cleanTrip=false;toast(hu()?"Petárda robbant a Buhanka mellett! A karosszéria kapott belőle.":
+   "A firecracker exploded beside the Buhanka!",2600)}
+}
+function launchFirework(x,y){
+ var colors=["#ffd75e","#ff5d8f","#7ac7ff","#a8e063","#ff9a3d","#c39aff"];
+ var c=colors[Math.floor(Math.random()*colors.length)];
+ burst(x,y,SAVE.settings.quality==="high"?42:22,[c,"#ffffff"],300,1.5,4);
+ var d=G.state==="play"?dist(x,y,G.car.x,G.car.y):900;
+ SFX.crackle(clamp(1-d/1600,.05,.6));
+}
+function updateFx(dt){
+ for(var i=G.particles.length-1;i>=0;i--){var p=G.particles[i];p.life-=dt;
+  p.vy+=(p.grav||0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.life<=0)G.particles.splice(i,1)}
+ for(var j=G.tracks.length-1;j>=0;j--){G.tracks[j].t-=dt;if(G.tracks[j].t<=0)G.tracks.splice(j,1)}
+ if(G.flashT>0)G.flashT-=dt;
+ G.snow.forEach(function(s){s.y+=s.v*dt*2.4;if(s.y>1.02){s.y=-.02;s.x=Math.random()}});
+}
+function menuScene(dt){
+ /* animated menu backdrop: slow pan over village world */
+ if(!G.buildings.length){genWorld(1,"campaign");G.car.x=1050;G.car.y=1050;G.car.a=-.4}
+ G.camX=700+Math.sin(G.t*.05)*420-W/2;G.camY=800+Math.cos(G.t*.04)*260-H/2;
+ G.car.wheel+=dt*.4;G.car.lights=true;
+ G.car.x=G.camX+Math.max(120,W*.13);G.car.y=G.camY+H*.8;G.car.a=-.32;
+ var heroDog=G.animals.filter(function(a){return a.sp==="dog"})[0];
+ var heroCat=G.animals.filter(function(a){return a.sp==="cat"})[0];
+ if(heroDog){heroDog.x=G.car.x+105;heroDog.y=G.car.y+52;heroDog.a=-2.6;heroDog.fear=8;heroDog.state="calm"}
+ if(heroCat){heroCat.x=G.car.x-92;heroCat.y=G.car.y+58;heroCat.a=-.5;heroCat.fear=8;heroCat.state="calm"}
+ if(Math.random()<dt*1.1)launchFirework(G.camX+Math.random()*W,G.camY+60+Math.random()*240);
+ G.npcs.forEach(function(n){n.x+=Math.cos(n.a)*n.speed*.5*dt;n.y+=Math.sin(n.a)*n.speed*.5*dt;
+  if(Math.random()<dt*.2)n.a=Math.random()*6.28;
+  var c=collideCircle(n.x,n.y,15);n.x=c.x;n.y=c.y});
+ G.animals.forEach(function(a){if(a.rescued)return;a.anim+=dt*3;
+  a.x+=Math.cos(a.wanderA)*22*dt;a.y+=Math.sin(a.wanderA)*22*dt;
+  if(Math.random()<dt*.25)a.wanderA=Math.random()*6.28;
+  var c=collideCircle(a.x,a.y,13);a.x=c.x;a.y=c.y});
+ updateFx(dt);
+ if(AC&&engineGain)engineGain.gain.value=lerp(engineGain.gain.value,0,Math.min(1,dt*4));
+}
+/* ---------- drawing ---------- */
+function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+ ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function draw(){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ var L=LEVELS[(G.level||1)-1];
+ var sky=ctx.createLinearGradient(0,0,0,H);
+ sky.addColorStop(0,"#0a1428");sky.addColorStop(1,"#16263f");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ var shX=G.shake?(Math.random()-.5)*G.shake:0,shY=G.shake?(Math.random()-.5)*G.shake:0;
+ ctx.save();ctx.translate(-G.camX+shX,-G.camY+shY);
+ var vl=G.camX-90,vr=G.camX+W+90,vt=G.camY-90,vb=G.camY+H+90;
+ /* snow ground */
+ ctx.fillStyle="#c7d5e8";ctx.fillRect(vl,vt,vr-vl,vb-vt);
+ ctx.fillStyle="rgba(255,255,255,.5)";
+ var gs=150,gx0=Math.floor(vl/gs)*gs,gy0=Math.floor(vt/gs)*gs;
+ for(var gx=gx0;gx<vr;gx+=gs)for(var gy=gy0;gy<vb;gy+=gs){
+  var hsh=Math.sin(gx*12.9898+gy*78.233)*43758.5453;hsh=hsh-Math.floor(hsh);
+  if(hsh>.55){ctx.beginPath();ctx.ellipse(gx+hsh*110,gy+hsh*80,44,17,hsh*3,0,6.28);ctx.fill()}}
+ /* park / forest floor tint */
+ if(L.theme==="forest"){ctx.fillStyle="rgba(38,66,48,.35)";ctx.fillRect(vl,vt,vr-vl,vb-vt)}
+ /* roads */
+ ctx.fillStyle="#4a5262";
+ (G.roadsX||[]).forEach(function(x){ctx.fillRect(x-78,-60,156,WORLD.h+120)});
+ (G.roadsY||[]).forEach(function(y){ctx.fillRect(-60,y-78,WORLD.w+120,156)});
+ ctx.fillStyle="rgba(230,238,250,.55)";
+ (G.roadsX||[]).forEach(function(x){ctx.fillRect(x-80,-60,5,WORLD.h+120);ctx.fillRect(x+75,-60,5,WORLD.h+120)});
+ (G.roadsY||[]).forEach(function(y){ctx.fillRect(-60,y-80,WORLD.w+120,5);ctx.fillRect(-60,y+75,WORLD.w+120,5)});
+ ctx.fillStyle="rgba(255,215,94,.75)";
+ (G.roadsX||[]).forEach(function(x){for(var y=30;y<WORLD.h;y+=86)ctx.fillRect(x-3,y,6,42)});
+ (G.roadsY||[]).forEach(function(y){for(var x=30;x<WORLD.w;x+=86)ctx.fillRect(x,y-3,42,6)});
+ /* frozen sheen on roads */
+ ctx.fillStyle="rgba(190,220,255,.13)";
+ (G.roadsX||[]).forEach(function(x){ctx.fillRect(x-60,-60,120,WORLD.h+120)});
+ (G.roadsY||[]).forEach(function(y){ctx.fillRect(-60,y-60,WORLD.w+120,120)});
+ /* ice patches */
+ G.ice.forEach(function(z){if(z.x<vl-220||z.x>vr+220||z.y<vt-220||z.y>vb+220)return;
+  ctx.fillStyle="rgba(168,216,255,.62)";ctx.beginPath();ctx.ellipse(z.x,z.y,z.rx,z.ry,.4,0,6.28);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=2;ctx.stroke();
+  ctx.strokeStyle="rgba(255,255,255,.45)";ctx.beginPath();
+  ctx.moveTo(z.x-z.rx*.6,z.y);ctx.lineTo(z.x-z.rx*.1,z.y-z.ry*.4);ctx.lineTo(z.x+z.rx*.5,z.y+z.ry*.2);ctx.stroke()});
+ /* world border fence */
+ ctx.strokeStyle="#5d4a32";ctx.lineWidth=10;ctx.strokeRect(14,14,WORLD.w-28,WORLD.h-28);
+ ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=4;ctx.strokeRect(14,10,WORLD.w-28,WORLD.h-28);
+ /* tracks */
+ ctx.fillStyle="rgba(90,110,140,.4)";
+ G.tracks.forEach(function(tr){ctx.globalAlpha=clamp(tr.t/7,0,1)*.55;
+  ctx.beginPath();ctx.ellipse(tr.x,tr.y,9,5.5,0,0,6.28);ctx.fill()});
+ ctx.globalAlpha=1;
+ drawShelter();
+ /* treats on ground */
+ G.treatsOnGround.forEach(function(tr){
+  ctx.fillStyle="rgba(255,215,94,"+(0.35+0.3*Math.sin(G.t*6))+")";
+  ctx.beginPath();ctx.arc(tr.x,tr.y,26+Math.sin(G.t*6)*4,0,6.28);ctx.fill();
+  drawBone(tr.x,tr.y,1)});
+ /* danger zones */
+ G.zones.forEach(function(z){var p=1-z.t/1.15;
+  ctx.fillStyle="rgba(255,60,40,"+(0.14+p*.22)+")";
+  ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,6.28);ctx.fill();
+  ctx.strokeStyle="rgba(255,80,50,.95)";ctx.lineWidth=3.5;
+  ctx.setLineDash([12,9]);ctx.beginPath();ctx.arc(z.x,z.y,z.r*(1-p*.55),0,6.28);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle="#ffdf6b";ctx.font="900 30px Rubik";ctx.textAlign="center";
+  ctx.fillText("!",z.x,z.y+11)});
+ /* parked cars, buildings, trees (sorted-ish by y) */
+ G.parked.forEach(function(p){if(p.x>vl-90&&p.x<vr+90&&p.y>vt-90&&p.y<vb+90)drawParked(p)});
+ G.buildings.forEach(function(b){if(b.x+b.w>vl&&b.x<vr&&b.y+b.h>vt&&b.y<vb)drawBuilding(b)});
+ G.trees.forEach(function(tr){if(tr.x>vl-70&&tr.x<vr+70&&tr.y>vt-70&&tr.y<vb+70)drawTree(tr)});
+ G.lamps.forEach(function(lm){if(lm.x>vl-160&&lm.x<vr+160&&lm.y>vt-160&&lm.y<vb+160)drawLamp(lm)});
+ /* radar rings */
+ if(G.radarPing>0&&G.state==="play"){var rp=(1.6-G.radarPing)/1.6;
+  ctx.strokeStyle="rgba(122,199,255,"+(0.75*(1-rp))+")";ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(G.car.x,G.car.y,rp*(430+upg("radar")*130),0,6.28);ctx.stroke()}
+ /* animals, npcs, car */
+ G.animals.forEach(function(a){if(!a.rescued&&a.x>vl-70&&a.x<vr+70&&a.y>vt-70&&a.y<vb+70)drawAnimal(a)});
+ G.npcs.forEach(function(n){if(n.x>vl-60&&n.x<vr+60&&n.y>vt-60&&n.y<vb+60)drawNPC(n)});
+ drawCar();
+ /* particles */
+ G.particles.forEach(function(p){ctx.globalAlpha=clamp(p.life/p.max,0,1);
+  ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,6.28);ctx.fill()});
+ ctx.globalAlpha=1;
+ ctx.restore();
+ /* night darkness + lights */
+ var dark=G.state==="menu"?.34:L.dark;
+ if(G.state==="play"&&G.clockMin>=1440)dark=Math.max(.16,dark-.14);
+ ctx.fillStyle="rgba(6,12,34,"+dark+")";ctx.fillRect(0,0,W,H);
+ if(G.car.lights&&(G.state==="play"||G.state==="menu")){
+  var cx=G.car.x-G.camX+shX,cy=G.car.y-G.camY+shY;
+  var len=430+upg("led")*95,spread=.42+upg("led")*.035;
+  var grad=ctx.createRadialGradient(cx,cy,30,cx,cy,len);
+  grad.addColorStop(0,"rgba(255,238,180,.5)");grad.addColorStop(1,"rgba(255,238,180,0)");
+  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(cx,cy);
+  ctx.arc(cx,cy,len,G.car.a-spread,G.car.a+spread);ctx.closePath();ctx.fill();
+  var halo=ctx.createRadialGradient(cx,cy,10,cx,cy,190);
+  halo.addColorStop(0,"rgba(255,240,200,.34)");halo.addColorStop(1,"rgba(255,240,200,0)");
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(cx,cy,190,0,6.28);ctx.fill();
+ }
+ /* lamp glows */
+ ctx.save();ctx.translate(-G.camX+shX,-G.camY+shY);
+ G.lamps.forEach(function(lm){if(lm.x<vl-170||lm.x>vr+170||lm.y<vt-170||lm.y>vb+170)return;
+  var g=ctx.createRadialGradient(lm.x,lm.y,4,lm.x,lm.y,120);
+  g.addColorStop(0,"rgba(255,205,110,.4)");g.addColorStop(1,"rgba(255,205,110,0)");
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(lm.x,lm.y,120,0,6.28);ctx.fill()});
+ var sg=ctx.createRadialGradient(G.shelter.x+165,G.shelter.y+125,20,G.shelter.x+165,G.shelter.y+125,340);
+ sg.addColorStop(0,"rgba(255,190,100,.42)");sg.addColorStop(1,"rgba(255,190,100,0)");
+ ctx.fillStyle=sg;ctx.beginPath();ctx.arc(G.shelter.x+165,G.shelter.y+125,340,0,6.28);ctx.fill();
+ /* target arrow */
+ if(G.state==="play"){var tgt=G.cargo.length>=G.capacity?{x:G.shelter.x+165,y:G.shelter.y+125}:nearestAnimal();
+  if(tgt){var d=dist(tgt.x,tgt.y,G.car.x,G.car.y);
+   if(d>190){var aa=Math.atan2(tgt.y-G.car.y,tgt.x-G.car.x);
+    var ax=G.car.x+Math.cos(aa)*96,ay=G.car.y+Math.sin(aa)*96+Math.sin(G.t*5)*5;
+    ctx.save();ctx.translate(ax,ay);ctx.rotate(aa);
+    ctx.fillStyle=G.cargo.length>=G.capacity?"#7ac74f":"#ffd75e";
+    ctx.beginPath();ctx.moveTo(20,0);ctx.lineTo(-12,-13);ctx.lineTo(-5,0);ctx.lineTo(-12,13);ctx.closePath();ctx.fill();
+    ctx.restore();
+    ctx.fillStyle="#fff";ctx.font="900 15px Rubik";ctx.textAlign="center";
+    ctx.fillText(Math.round(d/10)+" m",ax,ay-24)}}}
+ ctx.restore();
+ if(G.flashT>0&&SAVE.settings.flash){ctx.fillStyle="rgba(255,240,210,"+(G.flashT*2.2)+")";ctx.fillRect(0,0,W,H)}
+ /* snowfall */
+ ctx.fillStyle="#fff";
+ var snowN=SAVE.settings.quality==="low"?60:SAVE.settings.quality==="medium"?110:160;
+ for(var i=0;i<Math.min(snowN,G.snow.length);i++){var s=G.snow[i];
+  ctx.globalAlpha=.35+s.r*.2;
+  ctx.beginPath();ctx.arc((s.x+Math.sin(G.t+s.ph)*.008)*W,s.y*H,s.r,0,6.28);ctx.fill()}
+ ctx.globalAlpha=1;
+ var vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.55,W/2,H/2,Math.max(W,H)*.88);
+ vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(2,6,18,.45)");
+ ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+}
+function drawBone(x,y,s){ctx.save();ctx.translate(x,y);ctx.rotate(-.6);ctx.scale(s,s);
+ ctx.fillStyle="#f2e4c4";ctx.fillRect(-11,-4,22,8);
+ [[-11,-6],[-11,6],[11,-6],[11,6]].forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],5.5,0,6.28);ctx.fill()});
+ ctx.restore()}
+function drawShelter(){var s=G.shelter;
+ ctx.fillStyle="rgba(255,190,100,.2)";rr(s.x-26,s.y-26,s.w+52,s.h+52,26);ctx.fill();
+ ctx.strokeStyle="#ffd75e";ctx.lineWidth=3;ctx.setLineDash([14,10]);
+ rr(s.x-26,s.y-26,s.w+52,s.h+52,26);ctx.stroke();ctx.setLineDash([]);
+ /* building */
+ ctx.fillStyle="rgba(20,30,50,.35)";rr(s.x+10,s.y+16,s.w,s.h-40,14);ctx.fill();
+ ctx.fillStyle="#8c5a3a";rr(s.x,s.y,s.w,s.h-40,14);ctx.fill();
+ ctx.fillStyle="#a33f2e";rr(s.x-8,s.y-8,s.w+16,66,12);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.92)";rr(s.x-8,s.y-8,s.w+16,22,11);ctx.fill();
+ ctx.fillStyle="#fff";ctx.font="900 27px Rubik";ctx.textAlign="center";
+ ctx.fillText(hu()?"ÁLLATMENHELY":"ANIMAL SHELTER",s.x+s.w/2,s.y+42);
+ drawPaw(s.x+42,s.y+34,15,"#fff");drawPaw(s.x+s.w-42,s.y+34,15,"#fff");
+ /* warm windows + door */
+ for(var i=0;i<4;i++){ctx.fillStyle="#ffd98a";rr(s.x+30+i*76,s.y+82,48,44,6);ctx.fill();
+  ctx.strokeStyle="#6e4526";ctx.lineWidth=3;rr(s.x+30+i*76,s.y+82,48,44,6);ctx.stroke()}
+ ctx.fillStyle="#5d3d22";rr(s.x+s.w/2-30,s.y+140,60,70,8);ctx.fill();
+ ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(s.x+s.w/2+18,s.y+176,4.5,0,6.28);ctx.fill();
+ /* string lights */
+ for(var j=0;j<12;j++){var lx=s.x+14+j*(s.w-28)/11,ly=s.y+64+Math.sin(j*1.4)*5;
+  ctx.fillStyle=["#ffd75e","#ff5d8f","#7ac7ff","#a8e063"][j%4];
+  ctx.beginPath();ctx.arc(lx,ly,4.4,0,6.28);ctx.fill()}
+ /* delivered animals in yard */
+ var shown=0;
+ G.animals.forEach(function(a){if(a.delivered&&shown<8){
+  var px=s.x+36+(shown%4)*76,py=s.y+s.h-24+Math.floor(shown/4)*30;
+  ctx.save();ctx.translate(px,py);ctx.scale(.8,.8);drawAnimalShape(a,0,0);ctx.restore();shown++}});
+ /* fuel / repair icons */
+ ctx.fillStyle="#2c3d1e";rr(s.x+16,s.y+s.h-58,150,34,9);ctx.fill();
+ ctx.fillStyle="#eaffdf";ctx.font="700 14px Rubik";ctx.textAlign="left";
+ ctx.fillText(hu()?"Üzemanyag · javítás · falat":"Fuel · repair · treats",s.x+26,s.y+s.h-36);
+}
+function drawPaw(x,y,s,color){ctx.fillStyle=color;
+ ctx.beginPath();ctx.ellipse(x,y+s*.28,s*.62,s*.5,0,0,6.28);ctx.fill();
+ [[-.72,-.32],[-.26,-.62],[.26,-.62],[.72,-.32]].forEach(function(p){
+  ctx.beginPath();ctx.ellipse(x+p[0]*s,y+p[1]*s,s*.27,s*.36,p[0]*.5,0,6.28);ctx.fill()})}
+function drawBuilding(b){
+ ctx.fillStyle="rgba(20,30,50,.32)";rr(b.x+9,b.y+13,b.w,b.h,10);ctx.fill();
+ if(b.type==="playground"){
+  ctx.fillStyle="#7a9e6e";rr(b.x,b.y,b.w,b.h,12);ctx.fill();
+  ctx.strokeStyle="#c94f4f";ctx.lineWidth=6;
+  ctx.beginPath();ctx.moveTo(b.x+30,b.y+b.h-24);ctx.lineTo(b.x+62,b.y+34);ctx.lineTo(b.x+94,b.y+b.h-24);ctx.stroke();
+  ctx.strokeStyle="#3a6ea8";ctx.beginPath();ctx.moveTo(b.x+b.w-110,b.y+40);ctx.lineTo(b.x+b.w-40,b.y+b.h-30);ctx.stroke();
+  ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.arc(b.x+b.w/2,b.y+b.h/2,17,0,6.28);ctx.fill();
+  snowCap(b);return}
+ if(b.type==="bus"){
+  ctx.fillStyle="#3a5a7a";rr(b.x,b.y,b.w,b.h,8);ctx.fill();
+  ctx.fillStyle="rgba(190,225,255,.85)";rr(b.x+10,b.y+12,b.w-20,b.h-24,6);ctx.fill();
+  ctx.fillStyle="#fff";ctx.font="900 17px Rubik";ctx.textAlign="center";
+  ctx.fillText("BUSZ",b.x+b.w/2,b.y+b.h/2+6);snowCap(b);return}
+ ctx.fillStyle=b.hue;rr(b.x,b.y,b.w,b.h,9);ctx.fill();
+ var roof=b.type==="panel"?"#5a606e":b.type==="church"?"#6e3a3a":b.type==="pub"?"#4a3a6e":"#7a4038";
+ ctx.fillStyle=roof;rr(b.x+7,b.y+7,b.w-14,b.h-14,8);ctx.fill();
+ /* roof ridge */
+ ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(b.x+16,b.y+b.h/2);ctx.lineTo(b.x+b.w-16,b.y+b.h/2);ctx.stroke();
+ snowCap(b);
+ if(b.type==="church"){
+  ctx.fillStyle="#8c8f96";rr(b.x+b.w/2-24,b.y-6,48,66,7);ctx.fill();
+  ctx.fillStyle="#5a3a3a";ctx.beginPath();ctx.moveTo(b.x+b.w/2-30,b.y-4);
+  ctx.lineTo(b.x+b.w/2,b.y-52);ctx.lineTo(b.x+b.w/2+30,b.y-4);ctx.closePath();ctx.fill();
+  ctx.strokeStyle="#ffd75e";ctx.lineWidth=4;
+  ctx.beginPath();ctx.moveTo(b.x+b.w/2,b.y-70);ctx.lineTo(b.x+b.w/2,b.y-48);
+  ctx.moveTo(b.x+b.w/2-9,b.y-62);ctx.lineTo(b.x+b.w/2+9,b.y-62);ctx.stroke();
+  ctx.fillStyle="#ffd98a";ctx.beginPath();ctx.arc(b.x+b.w/2,b.y+26,11,0,6.28);ctx.fill();
+ }
+ if(b.type==="pub"){ctx.fillStyle="#ffd75e";rr(b.x+b.w/2-62,b.y+b.h/2-17,124,34,8);ctx.fill();
+  ctx.fillStyle="#3a2a08";ctx.font="900 19px Rubik";ctx.textAlign="center";
+  ctx.fillText(hu()?"KOCSMA":"PUB",b.x+b.w/2,b.y+b.h/2+7)}
+ if(b.type==="garage"){ctx.fillStyle="#9aa3ae";rr(b.x+22,b.y+b.h-46,b.w-44,38,5);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=2;
+  for(var gy=b.y+b.h-36;gy<b.y+b.h-10;gy+=9){ctx.beginPath();ctx.moveTo(b.x+26,gy);ctx.lineTo(b.x+b.w-26,gy);ctx.stroke()}}
+ /* lit windows */
+ var rnd=mulberry(Math.floor(b.seed*1000)+7);
+ var cols=Math.max(2,Math.floor(b.w/52)),rows=Math.max(1,Math.floor(b.h/58));
+ for(var i=0;i<cols;i++)for(var j=0;j<rows;j++){
+  if(rnd()<.42)continue;
+  ctx.fillStyle=rnd()<.8?"rgba(255,214,130,.95)":"rgba(170,205,240,.9)";
+  rr(b.x+20+i*(b.w-40)/cols,b.y+18+j*(b.h-36)/rows,22,17,3);ctx.fill()}
+ /* christmas lights on some houses */
+ if(b.seed%3<1){for(var k=0;k<10;k++){var lx=b.x+12+k*(b.w-24)/9;
+  ctx.fillStyle=["#ffd75e","#ff5d8f","#7ac7ff","#a8e063"][k%4];
+  ctx.beginPath();ctx.arc(lx,b.y+10+Math.sin(k*1.7+G.t*2)*2.5,3.6,0,6.28);ctx.fill()}}
+}
+function snowCap(b){ctx.fillStyle="rgba(244,249,255,.9)";
+ rr(b.x+4,b.y+3,b.w-8,17,8);ctx.fill();
+ ctx.beginPath();ctx.ellipse(b.x+b.w*.3,b.y+12,b.w*.24,9,0,0,6.28);ctx.fill();
+ ctx.beginPath();ctx.ellipse(b.x+b.w*.72,b.y+11,b.w*.2,8,0,0,6.28);ctx.fill()}
+function drawTree(tr){
+ ctx.fillStyle="rgba(20,30,50,.3)";ctx.beginPath();
+ ctx.ellipse(tr.x+7,tr.y+10,tr.r,tr.r*.55,0,0,6.28);ctx.fill();
+ var layers=[["#1e4630",1],["#27593c",.74],["#32704c",.48]];
+ layers.forEach(function(Lr){ctx.fillStyle=Lr[0];ctx.beginPath();
+  ctx.arc(tr.x,tr.y-tr.r*.28*(1-Lr[1]),tr.r*Lr[1],0,6.28);ctx.fill()});
+ ctx.fillStyle="rgba(244,249,255,.92)";
+ ctx.beginPath();ctx.arc(tr.x-tr.r*.18,tr.y-tr.r*.42,tr.r*.34,0,6.28);ctx.fill();
+ ctx.beginPath();ctx.arc(tr.x+tr.r*.3,tr.y-tr.r*.2,tr.r*.24,0,6.28);ctx.fill();
+ if(tr.seed>8.2){["#ffd75e","#ff5d8f","#7ac7ff"].forEach(function(c,i){
+  ctx.fillStyle=c;ctx.beginPath();
+  ctx.arc(tr.x+Math.cos(i*2.2+G.t)*tr.r*.45,tr.y+Math.sin(i*2.2)*tr.r*.3,3.4,0,6.28);ctx.fill()})}
+}
+function drawLamp(lm){
+ ctx.fillStyle="#2e3644";ctx.beginPath();ctx.arc(lm.x,lm.y,5,0,6.28);ctx.fill();
+ ctx.fillStyle="#ffd98a";ctx.beginPath();ctx.arc(lm.x,lm.y,8.5,0,6.28);ctx.fill();
+ ctx.fillStyle="#fff6da";ctx.beginPath();ctx.arc(lm.x,lm.y,4.4,0,6.28);ctx.fill()}
+function drawParked(p){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);
+ ctx.fillStyle="rgba(20,30,50,.35)";rr(-46,-19,96,42,11);ctx.fill();
+ ctx.fillStyle=p.color;rr(-48,-21,96,42,11);ctx.fill();
+ ctx.fillStyle="rgba(180,215,245,.9)";rr(-14,-17,34,34,7);ctx.fill();
+ ctx.fillStyle="rgba(244,249,255,.94)";rr(-46,-19,30,38,9);ctx.fill();
+ rr(18,-18,26,36,8);ctx.fill();
+ ctx.fillStyle="#1c1f24";[[-32,-21],[32,-21],[-32,15],[32,15]].forEach(function(w){
+  rr(w[0]-9,w[1],18,7,3);ctx.fill()});
+ ctx.restore()}
+function drawAnimal(a){
+ var S=SPECIES[a.sp];
+ /* fear / state indicator */
+ if(G.state==="play"){
+  var d=dist(a.x,a.y,G.car.x,G.car.y);
+  if(d<560||G.radarPing>0){
+   ctx.font="900 17px Rubik";ctx.textAlign="center";
+   if(a.state==="flee"){ctx.fillStyle="#ff6b5e";ctx.fillText("!",a.x,a.y-S.size-15)}
+   else if(a.state==="attracted"){ctx.fillStyle="#ff9ecf";ctx.fillText("♥",a.x,a.y-S.size-15)}
+   else if(a.fear<35){ctx.fillStyle="#a8e063";ctx.fillText("♥",a.x,a.y-S.size-15)}
+   /* fear bar when close */
+   if(d<300){ctx.fillStyle="rgba(0,0,0,.45)";rr(a.x-21,a.y+S.size+7,42,6,3);ctx.fill();
+    ctx.fillStyle=a.fear>62?"#ff5d4a":a.fear>35?"#ffb03a":"#7ac74f";
+    rr(a.x-20,a.y+S.size+8,40*a.fear/100,4,2);ctx.fill()}
+  }
+ }
+ ctx.save();ctx.translate(a.x,a.y);
+ ctx.fillStyle="rgba(20,30,50,.32)";ctx.beginPath();
+ ctx.ellipse(3,5,S.size*1.05,S.size*.6,0,0,6.28);ctx.fill();
+ ctx.rotate(a.a);
+ var bob=Math.sin(a.anim*4)*1.6;
+ ctx.translate(0,bob*.4);
+ drawAnimalShape(a,0,0);
+ ctx.restore();
+ if(a.flash>0){ctx.strokeStyle="rgba(255,220,120,"+a.flash+")";ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(a.x,a.y,S.size+9,0,6.28);ctx.stroke()}
+}
+function leg(x,y,ph,len,color){ctx.strokeStyle=color;ctx.lineWidth=4.4;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.sin(ph)*len,y+(y<0?-1:1)*len*.72);ctx.stroke()}
+function drawAnimalShape(a,x,y){
+ var S=SPECIES[a.sp],s=S.size,ph=a.anim*5;
+ ctx.save();ctx.translate(x,y);
+ if(a.sp==="dog"||a.sp==="puppy"){
+  leg(s*.42,-s*.5,ph,s*.62,"#8a653c");leg(s*.42,s*.5,ph+3.1,s*.62,"#8a653c");
+  leg(-s*.5,-s*.5,ph+3.1,s*.62,"#8a653c");leg(-s*.5,s*.5,ph,s*.62,"#8a653c");
+  ctx.strokeStyle=S.color;ctx.lineWidth=5;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-s*.85,0);
+  ctx.quadraticCurveTo(-s*1.35,Math.sin(a.anim*7)*s*.4,-s*1.5,-s*.35);ctx.stroke();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.ellipse(0,0,s*1.02,s*.62,0,0,6.28);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.35)";ctx.beginPath();
+  ctx.ellipse(-s*.15,0,s*.55,s*.4,0,0,6.28);ctx.fill();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.arc(s*.95,0,s*.52,0,6.28);ctx.fill();
+  ctx.fillStyle="#7a5630";
+  ctx.beginPath();ctx.ellipse(s*.82,-s*.5,s*.34,s*.2,-.7,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.ellipse(s*.82,s*.5,s*.34,s*.2,.7,0,6.28);ctx.fill();
+  ctx.fillStyle="#e8d3ae";ctx.beginPath();ctx.ellipse(s*1.32,0,s*.3,s*.26,0,0,6.28);ctx.fill();
+  ctx.fillStyle="#222";ctx.beginPath();ctx.arc(s*1.55,0,s*.13,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(s*1.08,-s*.22,s*.1,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(s*1.08,s*.22,s*.1,0,6.28);ctx.fill();
+  ctx.fillStyle="#c94f4f";rr(s*.55,-s*.5,s*.2,s,4);ctx.fill();
+ }else if(a.sp==="cat"||a.sp==="kitten"){
+  leg(s*.4,-s*.45,ph,s*.55,"#6e727c");leg(s*.4,s*.45,ph+3.1,s*.55,"#6e727c");
+  leg(-s*.45,-s*.45,ph+3.1,s*.55,"#6e727c");leg(-s*.45,s*.45,ph,s*.55,"#6e727c");
+  ctx.strokeStyle=S.color;ctx.lineWidth=4.4;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-s*.8,0);
+  ctx.quadraticCurveTo(-s*1.5,Math.sin(a.anim*6)*s*.55,-s*1.65,-s*.5);ctx.stroke();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.ellipse(0,0,s*.92,s*.55,0,0,6.28);ctx.fill();
+  ctx.strokeStyle="rgba(60,64,74,.55)";ctx.lineWidth=3;
+  [-.35,0,.35].forEach(function(o){ctx.beginPath();
+   ctx.moveTo(s*o,-s*.48);ctx.lineTo(s*o,s*.48);ctx.stroke()});
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.arc(s*.88,0,s*.5,0,6.28);ctx.fill();
+  [[-.42],[.42]].forEach(function(o){ctx.beginPath();
+   ctx.moveTo(s*.72,s*o[0]);ctx.lineTo(s*.62,s*o[0]*1.75);ctx.lineTo(s*1.02,s*o[0]*1.15);
+   ctx.closePath();ctx.fill();
+   ctx.fillStyle="#f2b8c6";ctx.beginPath();
+   ctx.moveTo(s*.74,s*o[0]*1.12);ctx.lineTo(s*.7,s*o[0]*1.5);ctx.lineTo(s*.92,s*o[0]*1.14);
+   ctx.closePath();ctx.fill();ctx.fillStyle=S.color});
+  ctx.fillStyle="#1e4630";
+  ctx.beginPath();ctx.arc(s*1.02,-s*.2,s*.1,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(s*1.02,s*.2,s*.1,0,6.28);ctx.fill();
+  ctx.fillStyle="#e88aa4";ctx.beginPath();ctx.arc(s*1.34,0,s*.1,0,6.28);ctx.fill();
+ }else if(a.sp==="rabbit"){
+  var hop=Math.abs(Math.sin(a.anim*4.4));
+  ctx.translate(0,-hop*3);
+  ctx.fillStyle="#b9c0c9";
+  ctx.beginPath();ctx.ellipse(-s*.55,-s*.42,s*.42,s*.2,-.5,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.ellipse(-s*.55,s*.42,s*.42,s*.2,.5,0,6.28);ctx.fill();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.ellipse(0,0,s*.92,s*.6,0,0,6.28);ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-s*.88,0,s*.3,0,6.28);ctx.fill();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.arc(s*.82,0,s*.48,0,6.28);ctx.fill();
+  [[-.34],[.34]].forEach(function(o){
+   ctx.beginPath();ctx.ellipse(s*.45,s*o[0]*1.5,s*.72,s*.17,o[0]*1.15,0,6.28);ctx.fill();
+   ctx.fillStyle="#f2c6d4";ctx.beginPath();
+   ctx.ellipse(s*.45,s*o[0]*1.5,s*.48,s*.08,o[0]*1.15,0,6.28);ctx.fill();ctx.fillStyle=S.color});
+  ctx.fillStyle="#222";
+  ctx.beginPath();ctx.arc(s*.96,-s*.2,s*.1,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(s*.96,s*.2,s*.1,0,6.28);ctx.fill();
+  ctx.fillStyle="#e88aa4";ctx.beginPath();ctx.arc(s*1.26,0,s*.1,0,6.28);ctx.fill();
+ }else if(a.sp==="hedgehog"){
+  var curled=a.state==="hidden"||a.fear>55;
+  ctx.fillStyle="#4e3b24";ctx.beginPath();ctx.arc(0,0,s*(curled?1:1.05),0,6.28);ctx.fill();
+  ctx.strokeStyle="#8a6f47";ctx.lineWidth=2.6;ctx.lineCap="round";
+  for(var i=0;i<16;i++){var aa=i/16*6.28;
+   ctx.beginPath();ctx.moveTo(Math.cos(aa)*s*.45,Math.sin(aa)*s*.45);
+   ctx.lineTo(Math.cos(aa)*s*1.22,Math.sin(aa)*s*1.22);ctx.stroke()}
+  if(!curled){ctx.fillStyle="#d9bd93";ctx.beginPath();
+   ctx.ellipse(s*.92,0,s*.46,s*.36,0,0,6.28);ctx.fill();
+   ctx.fillStyle="#222";ctx.beginPath();ctx.arc(s*1.32,0,s*.13,0,6.28);ctx.fill();
+   ctx.beginPath();ctx.arc(s*1.02,-s*.18,s*.09,0,6.28);ctx.fill();
+   ctx.beginPath();ctx.arc(s*1.02,s*.18,s*.09,0,6.28);ctx.fill()}
+ }else if(a.sp==="parrot"){
+  var flap=Math.sin(a.anim*9)*.75;
+  ctx.save();ctx.rotate(-flap*.55);
+  ctx.fillStyle="#2e8c8c";ctx.beginPath();
+  ctx.ellipse(-s*.15,-s*.95,s*.78,s*.36,-.5,0,6.28);ctx.fill();ctx.restore();
+  ctx.save();ctx.rotate(flap*.55);
+  ctx.fillStyle="#2e8c8c";ctx.beginPath();
+  ctx.ellipse(-s*.15,s*.95,s*.78,s*.36,.5,0,6.28);ctx.fill();ctx.restore();
+  ctx.fillStyle="#c94f6e";ctx.beginPath();
+  ctx.moveTo(-s*.7,-s*.18);ctx.lineTo(-s*1.75,0);ctx.lineTo(-s*.7,s*.18);ctx.closePath();ctx.fill();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.ellipse(0,0,s*.95,s*.55,0,0,6.28);ctx.fill();
+  ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.ellipse(s*.28,0,s*.45,s*.36,0,0,6.28);ctx.fill();
+  ctx.fillStyle=S.color;ctx.beginPath();ctx.arc(s*.9,0,s*.46,0,6.28);ctx.fill();
+  ctx.fillStyle="#f28c28";ctx.beginPath();
+  ctx.moveTo(s*1.24,-s*.16);ctx.lineTo(s*1.66,0);ctx.lineTo(s*1.24,s*.2);ctx.closePath();ctx.fill();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(s*1.02,-s*.18,s*.15,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(s*1.02,s*.18,s*.15,0,6.28);ctx.fill();
+  ctx.fillStyle="#222";ctx.beginPath();ctx.arc(s*1.06,-s*.18,s*.08,0,6.28);ctx.fill();
+  ctx.beginPath();ctx.arc(s*1.06,s*.18,s*.08,0,6.28);ctx.fill();
+ }
+ ctx.restore();
+}
+function drawNPC(n){
+ ctx.save();ctx.translate(n.x,n.y);
+ ctx.fillStyle="rgba(20,30,50,.35)";ctx.beginPath();ctx.ellipse(3,6,15,9,0,0,6.28);ctx.fill();
+ ctx.rotate(n.a);
+ var step=Math.sin(n.wob)*4;
+ ctx.strokeStyle="#2c3040";ctx.lineWidth=6;ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(-2,-5);ctx.lineTo(-8+step,-11);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-2,5);ctx.lineTo(-8-step,11);ctx.stroke();
+ /* coat body */
+ ctx.fillStyle=n.type.color;ctx.beginPath();ctx.ellipse(0,0,16,13,0,0,6.28);ctx.fill();
+ ctx.fillStyle="rgba(255,255,255,.22)";ctx.beginPath();ctx.ellipse(3,-4,9,6,-.5,0,6.28);ctx.fill();
+ /* arms */
+ ctx.strokeStyle=n.type.color;ctx.lineWidth=6;
+ ctx.beginPath();ctx.moveTo(4,-11);ctx.lineTo(13+step*.7,-16);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(4,11);ctx.lineTo(13-step*.7,16);ctx.stroke();
+ /* head / hood */
+ if(n.type.hood){ctx.fillStyle="#2c3866";ctx.beginPath();ctx.arc(9,0,10.5,0,6.28);ctx.fill()}
+ ctx.fillStyle="#eec39a";ctx.beginPath();ctx.arc(10,0,8,0,6.28);ctx.fill();
+ ctx.fillStyle=n.type.rocket?"#c94f4f":"#3a3f4c";
+ ctx.beginPath();ctx.arc(8,0,8.4,Math.PI*.62,Math.PI*1.38);ctx.fill();
+ ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(7,0,3.4,0,6.28);ctx.fill();
+ /* firecracker / rocket in hand */
+ if(n.calmT<=0){if(n.type.rocket){
+   ctx.fillStyle="#c94f4f";rr(14,12,17,6,3);ctx.fill();
+   ctx.fillStyle="#ffd75e";ctx.beginPath();ctx.moveTo(31,12);ctx.lineTo(38,15);ctx.lineTo(31,18);ctx.closePath();ctx.fill();
+  }else{ctx.fillStyle="#d94f3d";rr(15,13,11,5,2);ctx.fill();
+   if(Math.sin(G.t*14+n.wob)>0){ctx.fillStyle="#ffd75e";
+    ctx.beginPath();ctx.arc(28,15,3,0,6.28);ctx.fill()}}}
+ ctx.restore();
+ if(n.state==="warned"){ctx.fillStyle="#a8e063";ctx.font="900 15px Rubik";ctx.textAlign="center";
+  ctx.fillText(hu()?"Jó, jó, abbahagyom…":"Okay, okay, I'll stop…",n.x,n.y-30)}
+}
+function drawCar(){
+ var car=G.car;
+ ctx.save();ctx.translate(car.x,car.y);
+ ctx.fillStyle="rgba(15,24,42,.42)";rr(-56,-30,120,66,16);ctx.fill();
+ ctx.rotate(car.a);
+ /* wheels */
+ [[38,-33],[38,26],[-38,-33],[-38,26]].forEach(function(w,i){
+  ctx.save();ctx.translate(w[0],w[1]+3.5);
+  if(i<2)ctx.rotate(car.steer*.42);
+  ctx.fillStyle="#191c20";rr(-15,-7.5,30,15,5);ctx.fill();
+  ctx.strokeStyle="#3d434c";ctx.lineWidth=3;
+  for(var k=-1;k<=1;k++){ctx.beginPath();
+   ctx.moveTo(k*8+Math.sin(car.wheel+k)*2,-6);ctx.lineTo(k*8-Math.sin(car.wheel+k)*2,6);ctx.stroke()}
+  ctx.fillStyle="#8a8f6a";ctx.beginPath();ctx.arc(0,0,4.6,0,6.28);ctx.fill();
+  ctx.restore()});
+ /* body: boxy Buhanka, military green */
+ var bodyGrad=ctx.createLinearGradient(0,-34,0,34);
+ bodyGrad.addColorStop(0,"#5d7442");bodyGrad.addColorStop(.5,"#4a5f34");bodyGrad.addColorStop(1,"#3a4c28");
+ ctx.fillStyle=bodyGrad;rr(-58,-34,116,68,15);ctx.fill();
+ ctx.strokeStyle="#2c3d1e";ctx.lineWidth=3;rr(-58,-34,116,68,15);ctx.stroke();
+ /* rounded nose */
+ ctx.fillStyle="#54693c";ctx.beginPath();ctx.ellipse(52,0,15,31,0,0,6.28);ctx.fill();
+ /* windshield + cab */
+ ctx.fillStyle="#a9cfe8";rr(24,-27,22,54,7);ctx.fill();
+ ctx.strokeStyle="#2c3d1e";ctx.lineWidth=2.5;rr(24,-27,22,54,7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(35,-27);ctx.lineTo(35,27);ctx.stroke();
+ ctx.fillStyle="rgba(255,255,255,.5)";rr(28,-24,7,20,3);ctx.fill();
+ /* side windows of carrier */
+ ctx.fillStyle="#9fc4de";rr(-46,-29,58,11,5);ctx.fill();rr(-46,18,58,11,5);ctx.fill();
+ ctx.strokeStyle="#2c3d1e";ctx.lineWidth=2;
+ [-28,-8].forEach(function(x){ctx.beginPath();ctx.moveTo(x,-29);ctx.lineTo(x,-18);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x,29);ctx.stroke()});
+ /* cargo animals visible through rear window */
+ G.cargo.slice(0,6).forEach(function(a,i){
+  ctx.save();ctx.translate(-40+i*14,i%2?-23:23);ctx.scale(.52,.52);
+  ctx.rotate(-car.a*0);drawAnimalShape(a,0,0);ctx.restore()});
+ /* roof + rack */
+ ctx.fillStyle="#637c47";rr(-50,-19,66,38,9);ctx.fill();
+ ctx.strokeStyle="#39492a";ctx.lineWidth=3;rr(-50,-19,66,38,9);ctx.stroke();
+ ctx.strokeStyle="#2e2e2e";ctx.lineWidth=3;
+ [-42,-24,-6,10].forEach(function(x){ctx.beginPath();ctx.moveTo(x,-19);ctx.lineTo(x,19);ctx.stroke()});
+ /* spare wheel on roof */
+ ctx.fillStyle="#22262c";ctx.beginPath();ctx.arc(-36,0,11,0,6.28);ctx.fill();
+ ctx.fillStyle="#8a8f6a";ctx.beginPath();ctx.arc(-36,0,4.6,0,6.28);ctx.fill();
+ /* paw emblem + text */
+ drawPaw(-6,0,13,"#ffd75e");
+ ctx.fillStyle="#fff";ctx.font="900 11.5px Rubik";ctx.textAlign="center";
+ ctx.fillText("MANCSMENTŐ",-18,-24.5);
+ /* yellow beacon */
+ var blink=Math.sin(G.t*9)>0;
+ if(blink){var bg=ctx.createRadialGradient(14,0,2,14,0,44);
+  bg.addColorStop(0,"rgba(255,190,40,.75)");bg.addColorStop(1,"rgba(255,190,40,0)");
+  ctx.fillStyle=bg;ctx.beginPath();ctx.arc(14,0,44,0,6.28);ctx.fill()}
+ ctx.fillStyle=blink?"#ffc21e":"#a87c10";
+ ctx.beginPath();ctx.arc(14,0,7,0,6.28);ctx.fill();
+ ctx.strokeStyle="#6e5208";ctx.lineWidth=2;ctx.stroke();
+ /* round headlights */
+ [[58,-19],[58,19]].forEach(function(p){
+  ctx.fillStyle="#2c3d1e";ctx.beginPath();ctx.arc(p[0],p[1],8.6,0,6.28);ctx.fill();
+  ctx.fillStyle=car.lights?"#fff3c4":"#c9cdd4";
+  ctx.beginPath();ctx.arc(p[0]+1.5,p[1],6.4,0,6.28);ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.9)";ctx.beginPath();ctx.arc(p[0]+3,p[1]-2,2.2,0,6.28);ctx.fill()});
+ /* brake lights */
+ [[-57,-24],[-57,24]].forEach(function(p){
+  ctx.fillStyle=car.braking?"#ff3b2e":"#8c2a24";rr(p[0]-3,p[1]-5,6,10,2.5);ctx.fill()});
+ /* mirrors */
+ ctx.fillStyle="#2c3d1e";rr(30,-40,9,6,2.5);ctx.fill();rr(30,34,9,6,2.5);ctx.fill();
+ /* snow on roof edges */
+ ctx.fillStyle="rgba(244,249,255,.85)";
+ ctx.beginPath();ctx.ellipse(-46,-26,17,6,.3,0,6.28);ctx.fill();
+ ctx.beginPath();ctx.ellipse(38,28,15,5.5,-.3,0,6.28);ctx.fill();
+ /* visible damage */
+ if(G.damage>22){ctx.strokeStyle="rgba(30,30,30,.65)";ctx.lineWidth=2.4;
+  ctx.beginPath();ctx.moveTo(44,-30);ctx.lineTo(34,-18);ctx.lineTo(42,-8);ctx.stroke()}
+ if(G.damage>48){ctx.fillStyle="rgba(40,36,30,.55)";
+  ctx.beginPath();ctx.ellipse(18,30,17,6,.2,0,6.28);ctx.fill();
+  ctx.strokeStyle="rgba(30,30,30,.6)";ctx.beginPath();
+  ctx.moveTo(-52,18);ctx.lineTo(-38,26);ctx.lineTo(-30,15);ctx.stroke()}
+ if(G.damage>74){ctx.fillStyle="rgba(60,55,48,.7)";
+  ctx.beginPath();ctx.ellipse(-14,-30,20,6.5,-.15,0,6.28);ctx.fill();
+  if(Math.random()<.3)G.particles.push({x:car.x+Math.cos(car.a)*40,y:car.y+Math.sin(car.a)*40,
+   vx:0,vy:-26,life:1.1,max:1.1,size:7,color:"rgba(90,90,96,.55)",grav:-30})}
+ ctx.restore();
+}
+/* ---------- HUD ---------- */
+function fmtClock(min){var m=((Math.floor(min)%1440)+1440)%1440;
+ var h=Math.floor(m/60),mm=m%60;return (h<10?"0":"")+h+":"+(mm<10?"0":"")+mm}
+function fmtTime(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60)}
+function updateMission(){
+ var L=LEVELS[G.level-1],el=document.getElementById("mission");
+ var modeName=t(G.mode==="campaign"?"campaign":G.mode);
+ var goalTxt=(G.mode==="campaign"||G.mode==="hardcore")?
+  (hu()?"Cél: ":"Goal: ")+"<b>"+G.saved+"/"+G.goal+"</b> "+(hu()?"állat a menhelyen":"animals at the shelter"):
+  (hu()?"Megmentve: ":"Saved: ")+"<b>"+G.saved+"</b>";
+ el.innerHTML="<b>"+(hu()?L.nameHu:L.nameEn)+"</b> · "+modeName+"<br>"+goalTxt+
+  " · "+(hu()?"a Buhankában: ":"in the Buhanka: ")+G.cargo.length+"/"+G.capacity;
+}
+function updateHUD(){
+ document.getElementById("clock").textContent=fmtClock(G.clockMin);
+ var cd=document.getElementById("countdown");
+ if(G.mode==="free"||G.mode==="endless")cd.textContent=hu()?"szabad műszak":"open shift";
+ else if(G.mode==="timetrial")cd.textContent=(hu()?"hátralévő idő: ":"time left: ")+fmtTime(G.timeLeft);
+ else cd.textContent=(G.clockMin<1440?t("toMidnight"):t("afterMidnight"))+": "+fmtTime(G.timeLeft);
+ document.getElementById("score").textContent=Math.round(G.score).toLocaleString("hu-HU");
+ document.getElementById("combo").textContent=G.combo>1?"COMBO ×"+G.combo+" ("+fmtTime(G.comboT)+")":"";
+ var fuelPct=clamp(G.fuel/G.fuelMax*100,0,100);
+ document.getElementById("fuelVal").textContent=Math.round(fuelPct)+"%";
+ document.querySelector("#fuelBar i").style.width=fuelPct+"%";
+ document.getElementById("dmgVal").textContent=Math.round(100-G.damage)+"%";
+ document.querySelector("#dmgBar i").style.width=(100-G.damage)+"%";
+ document.getElementById("cargoCount").textContent=G.cargo.length+"/"+G.capacity;
+ document.getElementById("cargoList").textContent=G.cargo.length?
+  G.cargo.map(function(a){return hu()?SPECIES[a.sp].hu:SPECIES[a.sp].en}).join(", "):"—";
+ document.getElementById("treatCount").textContent=G.treats;
+ document.getElementById("savedCount").textContent=G.saved;
+ var kmh=Math.round(carSpeed()*.34);
+ document.getElementById("speedVal").textContent=kmh;
+ document.getElementById("lightInfo").textContent=G.car.lights?
+  (hu()?"Reflektor: BE (F)":"Spotlight: ON (F)"):(hu()?"Reflektor: KI (F)":"Spotlight: OFF (F)");
+ drawSpeedo(kmh);drawMinimap();
+ var near=nearestAnimal(),nav=document.getElementById("navInfo");
+ var shD=Math.round(dist(G.shelter.x+165,G.shelter.y+125,G.car.x,G.car.y)/10);
+ nav.innerHTML=(near?t("nearest")+": <b>"+Math.round(dist(near.x,near.y,G.car.x,G.car.y)/10)+" m</b><br>":"")+
+  t("shelter")+": <b>"+shD+" m</b>";
+}
+function drawSpeedo(kmh){
+ var c=document.getElementById("speedo"),g=c.getContext("2d");
+ g.clearRect(0,0,184,184);
+ g.fillStyle="#1c2432";g.beginPath();g.arc(92,92,86,0,6.28);g.fill();
+ g.strokeStyle="#c9cdd4";g.lineWidth=5;g.stroke();
+ for(var v=0;v<=140;v+=20){var a=Math.PI*.75+v/140*Math.PI*1.5;
+  g.strokeStyle=v>=100?"#ff5d4a":"#e8e2d4";g.lineWidth=3.4;
+  g.beginPath();g.moveTo(92+Math.cos(a)*64,92+Math.sin(a)*64);
+  g.lineTo(92+Math.cos(a)*76,92+Math.sin(a)*76);g.stroke();
+  g.fillStyle="#e8e2d4";g.font="700 17px Rubik";g.textAlign="center";
+  g.fillText(v,92+Math.cos(a)*48,92+Math.sin(a)*48+6)}
+ var na=Math.PI*.75+clamp(kmh,0,140)/140*Math.PI*1.5;
+ g.strokeStyle="#ff5d4a";g.lineWidth=6;g.lineCap="round";
+ g.beginPath();g.moveTo(92-Math.cos(na)*14,92-Math.sin(na)*14);
+ g.lineTo(92+Math.cos(na)*68,92+Math.sin(na)*68);g.stroke();
+ g.fillStyle="#39424f";g.beginPath();g.arc(92,92,13,0,6.28);g.fill();
+ g.fillStyle="#ffd75e";g.font="900 15px Rubik";g.textAlign="center";
+ g.fillText("km/h",92,140);
+}
+function drawMapOn(g,mw,mh,big){
+ g.fillStyle="#16263f";g.fillRect(0,0,mw,mh);
+ var sx=mw/WORLD.w,sy=mh/WORLD.h;
+ g.fillStyle="#3d4a61";
+ (G.roadsX||[]).forEach(function(x){g.fillRect(x*sx-3,0,6,mh)});
+ (G.roadsY||[]).forEach(function(y){g.fillRect(0,y*sy-3,mw,6)});
+ g.fillStyle="#5a6a80";
+ G.buildings.forEach(function(b){g.fillRect(b.x*sx,b.y*sy,Math.max(2,b.w*sx),Math.max(2,b.h*sy))});
+ /* shelter */
+ g.fillStyle="#7ac74f";g.fillRect(G.shelter.x*sx,G.shelter.y*sy,G.shelter.w*sx,G.shelter.h*sy);
+ g.fillStyle="#0d2a10";g.font="900 "+(big?20:13)+"px Rubik";g.textAlign="center";
+ g.fillText("✚",(G.shelter.x+165)*sx,(G.shelter.y+140)*sy);
+ /* danger zones */
+ G.zones.forEach(function(z){g.fillStyle="rgba(255,70,50,.75)";
+  g.beginPath();g.arc(z.x*sx,z.y*sy,Math.max(4,z.r*sx),0,6.28);g.fill()});
+ /* npcs */
+ g.fillStyle="#ff9a3d";
+ G.npcs.forEach(function(n){g.beginPath();g.arc(n.x*sx,n.y*sy,big?4.5:2.6,0,6.28);g.fill()});
+ /* animals: visible within radar range or when pinging */
+ var range=560+upg("radar")*220;
+ G.animals.forEach(function(a){if(a.rescued)return;
+  var d=dist(a.x,a.y,G.car.x,G.car.y);
+  if(d>range&&G.radarPing<=0&&!big)return;
+  if(big&&d>range*1.7)return;
+  g.fillStyle=a.sp==="puppy"||a.sp==="kitten"?"#ff5d8f":"#ffd75e";
+  g.beginPath();g.arc(a.x*sx,a.y*sy,big?6:3.6,0,6.28);g.fill();
+  g.strokeStyle="#5d4a08";g.lineWidth=1.4;g.stroke()});
+ /* treats */
+ g.fillStyle="#ff9ecf";
+ G.treatsOnGround.forEach(function(tr){g.beginPath();g.arc(tr.x*sx,tr.y*sy,3,0,6.28);g.fill()});
+ /* player arrow */
+ g.save();g.translate(G.car.x*sx,G.car.y*sy);g.rotate(G.car.a);
+ g.fillStyle="#fff";g.strokeStyle="#2c3d1e";g.lineWidth=1.6;
+ g.beginPath();g.moveTo(big?13:9,0);g.lineTo(big?-9:-6,big?-8:-5.5);g.lineTo(big?-9:-6,big?8:5.5);
+ g.closePath();g.fill();g.stroke();g.restore();
+ if(big){g.fillStyle="#eaffdf";g.font="700 17px Rubik";g.textAlign="left";
+  g.fillText(hu()?"Sárga: állat · Zöld: menhely · Narancs: petárdázó · Piros: veszélyzóna":
+   "Yellow: animal · Green: shelter · Orange: firecracker fan · Red: danger zone",16,mh-16)}
+}
+function drawMinimap(){var c=document.getElementById("minimap");
+ drawMapOn(c.getContext("2d"),c.width,c.height,false)}
+function drawBigMap(){var c=document.getElementById("bigMap");
+ drawMapOn(c.getContext("2d"),c.width,c.height,true)}
+
+/* ---------- screens ---------- */
+var screensEl=document.getElementById("screens"),rebindAction=null,resetArmed=false;
+function hideScreens(){screensEl.innerHTML=""}
+function showScreen(html,wide){
+ screensEl.innerHTML='<div class="screen on"><div class="card'+(wide?" wide":"")+'">'+html+"</div></div>";
+ screensEl.querySelectorAll("[data-act]").forEach(function(b){
+  b.addEventListener("click",function(){initAudio();SFX.click();ACTIONS[b.dataset.act](b.dataset.arg)})});
+}
+function applyI18n(){document.querySelectorAll("[data-i]").forEach(function(el){
+ el.textContent=t(el.dataset.i)})}
+var ACTIONS={
+ menu:function(){G.state="menu";G.paused=false;
+  document.getElementById("hud").classList.remove("on");
+  document.getElementById("touch").classList.remove("on");
+  promptEl.style.display="none";showMenu()},
+ newGame:function(){showLevels("campaign")},
+ continueGame:function(){if(SAVE.cont)startGame(SAVE.cont.mode,SAVE.cont.level)},
+ modes:function(){showModes()},
+ mode:function(m){if(m==="campaign")showLevels("campaign");
+  else if(m==="hardcore")showLevels("hardcore");
+  else startGame(m,1+Math.floor(Math.random()*3))},
+ level:function(arg){var p=arg.split(":");startGame(p[0],parseInt(p[1],10))},
+ garage:function(){showGarage()},
+ buy:function(id){var u=UPGRADES.filter(function(x){return x.id===id})[0];
+  var cost=upgCost(u);
+  if(upg(id)<3&&SAVE.bank>=cost){SAVE.bank-=cost;SAVE.upgrades[id]=upg(id)+1;persist();SFX.deliver()}
+  showGarage()},
+ records:function(){showRecords()},
+ achievements:function(){showAchievements()},
+ settings:function(){showSettings()},
+ controls:function(){showControls()},
+ about:function(){showAbout()},
+ resume:function(){togglePause(false);updateTouchVisibility()},
+ restart:function(){startGame(G.mode,G.level)},
+ nextLevel:function(){startGame("campaign",Math.min(6,G.level+1))},
+ quitToMenu:function(){ACTIONS.menu()},
+ lang:function(l){SAVE.settings.lang=l;persist();applyI18n();showSettings()},
+ quality:function(q){SAVE.settings.quality=q;persist();showSettings()},
+ toggleSet:function(k){SAVE.settings[k]=!SAVE.settings[k];persist();showSettings()},
+ fullscreen:function(){try{if(document.fullscreenElement)document.exitFullscreen();
+   else document.documentElement.requestFullscreen()}catch(e){}},
+ rebind:function(a){rebindAction=a;showSettings()},
+ resetSave:function(){if(!resetArmed){resetArmed=true;showSettings();
+   toast(hu()?"Biztos? Kattints újra a Mentés törlése gombra!":"Sure? Click Delete save again!",4000);return}
+   resetArmed=false;SAVE=defaultSave();persist();applyI18n();showMenu()},
+ downloadCard:function(){downloadResultCard()},
+ closeMap:function(){toggleBigMap(false)}
+};
+function menuBtn(act,label,sub,primary,disabled){
+ return '<button class="mbtn'+(primary?" primary":"")+'" data-act="'+act+'"'+
+  (disabled?" disabled":"")+">"+label+(sub?"<small>"+sub+"</small>":"")+"</button>"}
+function showMenu(){
+ applyI18n();
+ var cont=SAVE.cont;
+ showScreen(
+  '<h1 class="title">UAZ 452<br><span class="green">MANCSMENTŐ</span></h1>'+
+  '<div class="slogan">'+t("slogan")+"</div>"+
+  '<p class="sub">'+(hu()?
+   "Szilveszter éjjel, 23:50. A petárdázástól megijedt kisállatok az utcákon kóborolnak. "+
+   "Indítsd be a Buhankát, nyugtasd meg őket jutalomfalattal, és szállítsd mindet a menhelyre!":
+   "New Year's Eve, 23:50. Pets frightened by firecrackers roam the streets. "+
+   "Start the Buhanka, calm them with treats, and deliver them all to the shelter!")+"</p>"+
+  '<div class="menuGrid">'+
+   menuBtn("newGame",hu()?"▶ ÚJ JÁTÉK":"▶ NEW GAME",
+     hu()?"Kampány: 6 pálya a falutól az utolsó mancsig":"Campaign: 6 levels",true)+
+   menuBtn("continueGame",t("continue"),
+     cont?((hu()?"Folytatás: ":"Continue: ")+cont.level+". "+(hu()?"pálya":"level")):
+          (hu()?"Nincs mentett menet":"No saved run"),false,!cont)+
+   menuBtn("modes",t("modes"),hu()?"Végtelen, időfutam, szabad, hardcore":"Endless, time trial, free, hardcore")+
+   menuBtn("garage",t("garage"),t("bank")+": "+SAVE.bank.toLocaleString("hu-HU"))+
+   menuBtn("records",t("records"))+
+   menuBtn("achievements",t("achievements"),
+     Object.keys(SAVE.ach).length+"/"+ACHS.length)+
+   menuBtn("settings",t("settings"))+
+   menuBtn("controls",t("controls"))+
+   menuBtn("about",t("about"))+
+  "</div>"+
+  '<p class="sub" style="margin-top:12px">'+(hu()?
+   "WASD / nyilak: vezetés · E: mentés · R: jutalomfalat · F: reflektor · H: duda · Q: radar · M: térkép":
+   "WASD / arrows: drive · E: rescue · R: treat · F: spotlight · H: horn · Q: radar · M: map")+"</p>");
+}
+function backBtn(){return '<div class="backRow"><button class="sbtn" data-act="menu">← '+t("back")+"</button></div>"}
+function showLevels(mode){
+ var tiles=LEVELS.map(function(L,i){
+  var locked=mode==="campaign"&&i+1>SAVE.unlocked;
+  var animals=Object.keys(L.animals).reduce(function(s,k){return s+L.animals[k]},0);
+  return '<button class="tile" data-act="level" data-arg="'+mode+":"+(i+1)+'"'+(locked?" disabled":"")+">"+
+   "<b>"+(i+1)+". "+(hu()?L.nameHu:L.nameEn)+"</b>"+
+   "<p>"+(hu()?L.descHu:L.descEn)+"</p>"+
+   '<div class="meta">'+(locked?(hu()?"🔒 Zárolva — teljesítsd az előző pályát":"🔒 Locked"):
+    (hu()?"Cél: ":"Goal: ")+L.goal+" · "+animals+" "+(hu()?"állat":"animals")+" · "+
+    L.npcs+" "+(hu()?"petárdázó":"firecracker fans")+" · "+fmtTime(L.time))+"</div></button>"}).join("");
+ showScreen('<h2 class="screenTitle">'+(mode==="hardcore"?t("hardcore"):t("campaign"))+"</h2>"+
+  '<p class="sub">'+(hu()?"Válassz pályát. A teljesített pályák újrajátszhatók.":
+   "Choose a level. Completed levels can be replayed.")+'</p><div class="grid">'+tiles+"</div>"+backBtn(),true);
+}
+function showModes(){
+ var modes=[
+  ["campaign",t("campaign"),hu()?"Hat pálya, növekvő nehézség, történet a falutól az utolsó mancsig.":"Six levels of rising difficulty."],
+  ["endless",t("endless"),hu()?"Folyamatosan érkező bejelentések, növekvő káosz, rekorddöntés.":"Endless reports, rising chaos, chase the record."],
+  ["timetrial",t("timetrial"),hu()?"Öt perc alatt ments meg annyi állatot, amennyit csak bírsz!":"Rescue as many as you can in five minutes!"],
+  ["free",t("free"),hu()?"Időkorlát nélkül fedezd fel a havas települést és ments állatokat.":"Explore the snowy town and rescue without a time limit."],
+  ["hardcore",t("hardcore"),hu()?"Kevés üzemanyag, erősebb csúszás, nagyobb sérülés, ijedősebb állatok.":"Little fuel, more sliding, bigger damage, jumpier animals."]];
+ showScreen('<h2 class="screenTitle">'+t("modes")+'</h2><div class="grid">'+
+  modes.map(function(m){return '<button class="tile" data-act="mode" data-arg="'+m[0]+'"><b>'+
+   m[1]+"</b><p>"+m[2]+"</p></button>"}).join("")+"</div>"+backBtn(),true);
+}
+function showGarage(){
+ var rows=UPGRADES.map(function(u){var lv=upg(u.id),cost=upgCost(u);
+  var pips="●".repeat(lv)+"○".repeat(3-lv);
+  return '<div class="upg"><div class="info"><b>'+(hu()?u.hu:u.en)+'</b> <span class="pips">'+pips+"</span>"+
+   "<p>"+(hu()?u.descHu:u.descEn)+"</p></div>"+
+   '<button class="buyBtn" data-act="buy" data-arg="'+u.id+'"'+
+   (lv>=3||SAVE.bank<cost?" disabled":"")+">"+
+   (lv>=3?(hu()?"MAX":"MAX"):cost.toLocaleString("hu-HU")+" "+t("points"))+"</button></div>"}).join("");
+ showScreen('<h2 class="screenTitle">'+t("garage")+"</h2>"+
+  '<div class="bankLine">'+t("bank")+": <b>"+SAVE.bank.toLocaleString("hu-HU")+"</b></div>"+
+  '<p class="sub">'+(hu()?"A leszállított állatokért kapott pontokból fejlesztheted a Buhankát. Minden fejlesztés valóban hat a játékmenetre.":
+   "Spend points earned from delivered animals. Every upgrade really affects gameplay.")+"</p>"+
+  rows+backBtn(),true);
+}
+function showRecords(){
+ var rows=Object.keys(SPECIES).map(function(sp){
+  return "<tr><td>"+(hu()?SPECIES[sp].hu:SPECIES[sp].en)+"</td><td>"+
+   (SAVE.bySpecies[sp]||0)+"</td></tr>"}).join("");
+ showScreen('<h2 class="screenTitle">'+t("records")+"</h2>"+
+  '<div class="statsGrid">'+
+  '<div class="stat"><b>'+SAVE.bestScore.toLocaleString("hu-HU")+"</b><span>"+
+   (hu()?"legjobb pontszám":"best score")+"</span></div>"+
+  '<div class="stat"><b>'+SAVE.bestSaved+"</b><span>"+
+   (hu()?"legtöbb mentés egy menetben":"most rescues in a run")+"</span></div>"+
+  '<div class="stat"><b>'+SAVE.totalSaved+"</b><span>"+
+   (hu()?"összes megmentett állat":"total animals rescued")+"</span></div>"+
+  '<div class="stat"><b>'+SAVE.levelsDone+"</b><span>"+
+   (hu()?"teljesített pálya":"levels completed")+"</span></div>"+
+  '<div class="stat"><b>'+SAVE.totalDist.toFixed(1)+" km</b><span>"+
+   (hu()?"megtett távolság":"distance driven")+"</span></div></div>"+
+  "<table><tr><th>"+(hu()?"Faj":"Species")+"</th><th>"+
+   (hu()?"Megmentve összesen":"Rescued in total")+"</th></tr>"+rows+"</table>"+backBtn());
+}
+function showAchievements(){
+ showScreen('<h2 class="screenTitle">'+t("achievements")+'</h2><div class="achGrid">'+
+  ACHS.map(function(a){var got=!!SAVE.ach[a.id];
+   return '<div class="ach'+(got?" got":"")+'"><div class="badge">'+a.icon+"</div><b>"+
+    (hu()?a.hu:a.en)+"</b><p>"+(hu()?a.dHu:a.dEn)+"</p></div>"}).join("")+
+  "</div>"+backBtn(),true);
+}
+function volRow(key,label){
+ return '<div class="setRow"><label>'+label+'</label>'+
+  '<input type="range" min="0" max="100" value="'+Math.round(SAVE.settings[key]*100)+
+  '" data-vol="'+key+'"><span class="val">'+Math.round(SAVE.settings[key]*100)+"%</span></div>"}
+function showSettings(){
+ var s=SAVE.settings;
+ var keyRows=[["rescue",hu()?"Mentés":"Rescue"],["treat",hu()?"Jutalomfalat":"Treat"],
+  ["light",hu()?"Reflektor":"Spotlight"],["horn",hu()?"Duda":"Horn"],
+  ["radar",hu()?"Radar":"Radar"],["map",hu()?"Nagy térkép":"Big map"]].map(function(k){
+  return '<div class="setRow"><label>'+k[1]+'</label><button class="sbtn" data-act="rebind" data-arg="'+
+   k[0]+'">'+(rebindAction===k[0]?(hu()?"Nyomj egy billentyűt…":"Press a key…"):
+   "<kbd>"+s.keys[k[0]].replace("Key","")+"</kbd>")+"</button></div>"}).join("");
+ showScreen('<h2 class="screenTitle">'+t("settings")+"</h2>"+
+  volRow("music",hu()?"Zene (hard rock riff)":"Music (hard rock riff)")+
+  volRow("engine",hu()?"Motorhang":"Engine")+
+  volRow("ambient",hu()?"Környezeti hangok":"Ambient sounds")+
+  volRow("boom",hu()?"Robbanások":"Explosions")+
+  '<div class="setRow"><label>'+(hu()?"Nyelv":"Language")+'</label>'+
+   '<button class="sbtn'+(s.lang==="hu"?" gold":"")+'" data-act="lang" data-arg="hu">Magyar</button>'+
+   '<button class="sbtn'+(s.lang==="en"?" gold":"")+'" data-act="lang" data-arg="en">English</button></div>'+
+  '<div class="setRow"><label>'+(hu()?"Grafikai minőség":"Graphics quality")+"</label>"+
+   ["low","medium","high"].map(function(q){
+    return '<button class="sbtn'+(s.quality===q?" gold":"")+'" data-act="quality" data-arg="'+q+'">'+
+     (hu()?{low:"Alacsony",medium:"Közepes",high:"Magas"}[q]:q)+"</button>"}).join("")+"</div>"+
+  '<div class="setRow"><label>'+(hu()?"Kameraremegés":"Camera shake")+'</label>'+
+   '<button class="toggle'+(s.shake?" on":"")+'" data-act="toggleSet" data-arg="shake">'+
+   (s.shake?"BE":"KI")+"</button></div>"+
+  '<div class="setRow"><label>'+(hu()?"Villogó fények":"Flashing lights")+'</label>'+
+   '<button class="toggle'+(s.flash?" on":"")+'" data-act="toggleSet" data-arg="flash">'+
+   (s.flash?"BE":"KI")+"</button></div>"+
+  '<div class="setRow"><label>'+(hu()?"Részecskeeffektek":"Particle effects")+'</label>'+
+   '<button class="toggle'+(s.particles?" on":"")+'" data-act="toggleSet" data-arg="particles">'+
+   (s.particles?"BE":"KI")+"</button></div>"+
+  '<div class="setRow"><label>'+(hu()?"Mobilos gombok mérete":"Mobile button size")+'</label>'+
+   '<input type="range" min="75" max="135" value="'+Math.round(s.btnScale*100)+
+   '" data-btnscale="1"><span class="val">'+Math.round(s.btnScale*100)+"%</span></div>"+
+  '<div class="setRow"><label>'+(hu()?"Teljes képernyő":"Fullscreen")+'</label>'+
+   '<button class="sbtn" data-act="fullscreen">'+(hu()?"Be / ki":"Toggle")+"</button></div>"+
+  "<h3>"+(hu()?"Billentyűk átkonfigurálása":"Rebind keys")+"</h3>"+keyRows+
+  '<div class="backRow"><button class="sbtn" data-act="resetSave" style="border-color:#c94f4f">'+
+   (hu()?"Mentés törlése":"Delete save")+"</button></div>"+backBtn(),true);
+ screensEl.querySelectorAll("[data-vol]").forEach(function(inp){
+  inp.addEventListener("input",function(){SAVE.settings[inp.dataset.vol]=inp.value/100;
+   inp.nextElementSibling.textContent=inp.value+"%";applyVolumes();persist()})});
+ screensEl.querySelectorAll("[data-btnscale]").forEach(function(inp){
+  inp.addEventListener("input",function(){SAVE.settings.btnScale=inp.value/100;
+   inp.nextElementSibling.textContent=inp.value+"%";updateTouchVisibility();persist()})});
+}
+function showControls(){
+ var rows=hu()?[
+  ["W / ↑","Gyorsítás"],["S / ↓","Fékezés és tolatás"],["A / ←","Balra kormányzás"],
+  ["D / →","Jobbra kormányzás"],["SPACE","Kézifék (drift)"],
+  [SAVE.settings.keys.rescue.replace("Key",""),"Állat mentése (lassan, közel)"],
+  [SAVE.settings.keys.treat.replace("Key",""),"Jutalomfalat kihelyezése"],
+  [SAVE.settings.keys.light.replace("Key",""),"Reflektor kapcsolása"],
+  [SAVE.settings.keys.horn.replace("Key",""),"Duda (petárdázót megállít, állatot ijeszt)"],
+  [SAVE.settings.keys.radar.replace("Key",""),"Állatkereső radar"],
+  [SAVE.settings.keys.map.replace("Key",""),"Nagy térkép"],["ESC","Szünet"]]:
+  [["W / ↑","Accelerate"],["S / ↓","Brake and reverse"],["A / ←","Steer left"],
+  ["D / →","Steer right"],["SPACE","Handbrake (drift)"],
+  [SAVE.settings.keys.rescue.replace("Key",""),"Rescue animal (slow, close)"],
+  [SAVE.settings.keys.treat.replace("Key",""),"Drop a treat"],
+  [SAVE.settings.keys.light.replace("Key",""),"Toggle spotlight"],
+  [SAVE.settings.keys.horn.replace("Key",""),"Horn (stops fans, scares animals)"],
+  [SAVE.settings.keys.radar.replace("Key",""),"Animal radar"],
+  [SAVE.settings.keys.map.replace("Key",""),"Big map"],["ESC","Pause"]];
+ showScreen('<h2 class="screenTitle">'+t("controls")+"</h2><table>"+
+  rows.map(function(r){return "<tr><td><kbd>"+r[0]+"</kbd></td><td>"+r[1]+"</td></tr>"}).join("")+
+  "</table><p class='sub' style='text-align:left'>"+(hu()?
+   "Mobilon: bal oldali virtuális joystick a kormányzáshoz, jobb oldalon gáz-, fék- és kézifékpedál, "+
+   "MENTÉS és FALAT gomb, radar és lámpa — többujjas vezérléssel, egyszerre is használhatók. "+
+   "Állatot csak álló vagy nagyon lassan mozgó Buhanka mellett lehet felvenni. "+
+   "A gyors közeledés, a duda és a közeli petárda megijeszti őket — a jutalomfalat megnyugtatja.":
+   "On mobile: virtual joystick on the left, gas/brake/handbrake pedals, RESCUE and TREAT buttons, "+
+   "radar and light — all multitouch. Animals can only be picked up when nearly stopped. "+
+   "Fast approaches, the horn and nearby firecrackers scare them — treats calm them.")+"</p>"+backBtn());
+}
+function showAbout(){
+ showScreen('<h2 class="screenTitle">'+t("about")+"</h2>"+
+  "<p class='sub' style='text-align:left'>"+(hu()?
+   "Az <b>UAZ 452 – Mancsmentő</b> egy magyar böngészős játék a szilveszteri állatmentésről. "+
+   "A petárdázás és tűzijáték miatt minden évben rengeteg kisállat szökik el otthonról pánikban. "+
+   "Ebben a játékban egy katonazöld Buhankával járod a havas települést: megkeresed, megnyugtatod, "+
+   "összegyűjtöd és a meleg menhelyre szállítod őket.<br><br>"+
+   "A cél a mentés, nem a petárdázók bántalmazása — dudával és figyelmeztetéssel megállíthatod őket, "+
+   "elütni senkit nem lehet: a Buhanka biztonsági megállással véd mindenkit.<br><br>"+
+   "7 állatfaj egyedi viselkedéssel, 6 pálya, 5 játékmód, 10 fejleszthető alkatrész, "+
+   "12 eredmény, szintetizált motor- és környezeti hangok, hard rock riff — "+
+   "minden grafika kóddal rajzolt vektoros objektum, emoji nélkül.":
+   "<b>UAZ 452 – Paw Rescuer</b> is a Hungarian browser game about New Year's Eve animal rescue. "+
+   "Every year, firecrackers and fireworks make countless pets flee their homes in panic. "+
+   "Drive the military-green Buhanka through the snowy town: find them, calm them, "+
+   "collect them and deliver them to the warm shelter.<br><br>"+
+   "The goal is rescue, not harming firecracker fans — warn them with the horn; "+
+   "nobody can be run over: the Buhanka's safety stop protects everyone.<br><br>"+
+   "7 species with unique behaviour, 6 levels, 5 modes, 10 upgrades, 12 achievements, "+
+   "synthesized engine and ambient sounds, a hard rock riff — all graphics are code-drawn vectors, no emoji.")+
+  "</p><div class='quote'>„Neked csak egy játék. Nekik az egész világ.”<br>"+
+  "„Ünnepelj felelősségteljesen! Vigyázz az állatokra!”</div>"+backBtn());
+}
+function showPause(){
+ showScreen('<h2 class="screenTitle">'+t("pause")+"</h2>"+
+  '<p class="sub">'+(hu()?"A Buhanka alapjáraton duruzsol. Az állatok várnak rád.":
+   "The Buhanka idles softly. The animals are waiting.")+'</p><div class="menuGrid">'+
+  menuBtn("resume","▶ "+t("resume"),"",true)+
+  menuBtn("restart",t("restart"))+
+  menuBtn("settings",t("settings"))+
+  menuBtn("quitToMenu",t("quitMenu"))+"</div>");
+}
+function showEndScreen(won,earned){
+ var speciesRows=Object.keys(G.bySpecies).map(function(sp){
+  return "<tr><td>"+(hu()?SPECIES[sp].hu:SPECIES[sp].en)+"</td><td>"+G.bySpecies[sp]+"</td></tr>"}).join("");
+ var reasonTxt=G.endReason==="time"?(hu()?"Lejárt az idő.":"Time is up."):"";
+ showScreen('<h2 class="screenTitle">'+(won?t("levelDone"):t("gameOver"))+"</h2>"+
+  '<p class="sub">'+reasonTxt+" "+(won?
+   (hu()?"Minden mancs közelebb került a biztonsághoz. Szép munka, Mancsmentő!":
+        "Every paw is closer to safety. Great work, Paw Rescuer!"):
+   (hu()?"A Buhanka nem hagy cserben — próbáld újra, az állatok számítanak rád!":
+        "The Buhanka never gives up — try again, the animals count on you!"))+"</p>"+
+  '<div class="rankLine">'+rankFor(SAVE.totalSaved)+"</div>"+
+  '<div class="statsGrid">'+
+  '<div class="stat"><b>'+G.saved+'</b><span>'+(hu()?"megmentett állat":"animals rescued")+"</span></div>"+
+  '<div class="stat"><b>'+earned.toLocaleString("hu-HU")+'</b><span>'+t("points")+"</span></div>"+
+  '<div class="stat"><b>'+G.dist.toFixed(1)+' km</b><span>'+(hu()?"megtett távolság":"distance")+"</span></div>"+
+  '<div class="stat"><b>'+G.trips+'</b><span>'+(hu()?"mentőkör":"rescue trips")+"</span></div>"+
+  '<div class="stat"><b>'+G.treatsUsed+'</b><span>'+(hu()?"jutalomfalat":"treats used")+"</span></div>"+
+  '<div class="stat"><b>'+G.collisions+'</b><span>'+(hu()?"ütközés":"collisions")+"</span></div>"+
+  '<div class="stat"><b>×'+Math.max(1,G.bestCombo)+'</b><span>'+(hu()?"legjobb combo":"best combo")+"</span></div>"+
+  '<div class="stat"><b>'+SAVE.bestScore.toLocaleString("hu-HU")+'</b><span>'+
+   (hu()?"egyéni rekord":"personal record")+"</span></div></div>"+
+  (speciesRows?"<table><tr><th>"+(hu()?"Faj":"Species")+"</th><th>"+
+   (hu()?"Megmentve":"Rescued")+"</th></tr>"+speciesRows+"</table>":"")+
+  '<div class="quote">„Neked csak egy játék. Nekik az egész világ.”<br>'+
+  '„Ünnepelj felelősségteljesen! Vigyázz az állatokra!”</div>'+
+  '<div class="menuGrid">'+
+  (won&&G.mode==="campaign"&&G.level<6?menuBtn("nextLevel","▶ "+t("nextLevel"),"",true):"")+
+  menuBtn("restart",t("playAgain"),"",!(won&&G.mode==="campaign"&&G.level<6))+
+  menuBtn("garage",t("garage"),t("bank")+": "+SAVE.bank.toLocaleString("hu-HU"))+
+  menuBtn("downloadCard",t("downloadCard"))+
+  menuBtn("quitToMenu",t("quitMenu"))+"</div>",true);
+}
+function downloadResultCard(){
+ var c=document.createElement("canvas");c.width=1200;c.height=630;
+ var g=c.getContext("2d");
+ var grad=g.createLinearGradient(0,0,0,630);
+ grad.addColorStop(0,"#0d1a33");grad.addColorStop(1,"#274a63");
+ g.fillStyle=grad;g.fillRect(0,0,1200,630);
+ g.fillStyle="#e8f0fa";g.fillRect(0,470,1200,160);
+ for(var i=0;i<130;i++){g.fillStyle="rgba(255,255,255,"+(0.35+Math.random()*.6)+")";
+  g.beginPath();g.arc(Math.random()*1200,Math.random()*470,1+Math.random()*2.6,0,6.28);g.fill()}
+ /* fireworks */
+ ["#ffd75e","#ff5d8f","#7ac7ff"].forEach(function(col,fi){
+  var cx=180+fi*420,cy=110+(fi%2)*60;g.strokeStyle=col;g.lineWidth=3.4;
+  for(var k=0;k<14;k++){var a=k/14*6.28;
+   g.beginPath();g.moveTo(cx+Math.cos(a)*16,cy+Math.sin(a)*16);
+   g.lineTo(cx+Math.cos(a)*62,cy+Math.sin(a)*62);g.stroke()}});
+ /* Buhanka side view */
+ g.save();g.translate(600,452);
+ g.fillStyle="rgba(20,30,50,.3)";g.beginPath();g.ellipse(0,52,240,26,0,0,6.28);g.fill();
+ g.fillStyle="#4a5f34";
+ g.beginPath();g.roundRect(-215,-118,400,150,26);g.fill();
+ g.beginPath();g.ellipse(190,-42,44,74,0,0,6.28);g.fill();
+ g.fillStyle="#a9cfe8";g.beginPath();g.roundRect(96,-104,74,66,10);g.fill();
+ g.beginPath();g.roundRect(-188,-104,120,58,10);g.fill();
+ g.beginPath();g.roundRect(-52,-104,120,58,10);g.fill();
+ g.fillStyle="#39492a";g.fillRect(-215,-132,400,17);
+ g.fillStyle="#ffc21e";g.beginPath();g.arc(60,-146,15,0,6.28);g.fill();
+ g.fillStyle="#fff3c4";g.beginPath();g.arc(222,-58,19,0,6.28);g.fill();
+ g.strokeStyle="#2c3d1e";g.lineWidth=5;g.stroke();
+ g.fillStyle="#fff";g.font="900 34px Rubik";g.textAlign="center";
+ g.fillText("MANCSMENTŐ",-20,-2);
+ /* paw */
+ g.fillStyle="#ffd75e";g.beginPath();g.ellipse(-160,-6,21,16,0,0,6.28);g.fill();
+ [[-186,-30],[-168,-40],[-146,-40],[-130,-30]].forEach(function(p){
+  g.beginPath();g.ellipse(p[0],p[1],8,11,0,0,6.28);g.fill()});
+ [[-130],[130]].forEach(function(w){
+  g.fillStyle="#191c20";g.beginPath();g.arc(w[0],38,42,0,6.28);g.fill();
+  g.fillStyle="#8a8f6a";g.beginPath();g.arc(w[0],38,17,0,6.28);g.fill()});
+ g.restore();
+ g.fillStyle="#ffd75e";g.font="900 64px Rubik";g.textAlign="center";
+ g.fillText("UAZ 452 – MANCSMENTŐ",600,86);
+ g.fillStyle="#fff";g.font="700 37px Rubik";
+ g.fillText(hu()?("Idén szilveszterkor "+G.saved+" kisállatot mentettem meg!"):
+  ("This New Year's Eve I rescued "+G.saved+" pets!"),600,150);
+ g.font="900 42px Rubik";g.fillStyle="#a8e063";
+ g.fillText(Math.round(G.score).toLocaleString("hu-HU")+" "+t("points")+" · "+rankFor(SAVE.totalSaved),600,572);
+ g.fillStyle="#cfe3ff";g.font="700 26px Rubik";
+ g.fillText(hu()?"Te mennyit tudsz megmenteni?":"How many can you rescue?",600,610);
+ var a=document.createElement("a");
+ a.download="uaz452-mancsmento-eredmeny.png";a.href=c.toDataURL("image/png");a.click();
+ toast(hu()?"Eredménykártya letöltve PNG-ben!":"Result card downloaded as PNG!");
+}
+
+/* ---------- main loop ---------- */
+var lastTs=0;
+function frame(ts){
+ requestAnimationFrame(frame);
+ var dt=Math.min(.05,(ts-lastTs)/1000||.016);lastTs=ts;
+ step(dt);draw();
+}
+applyI18n();genWorld(1,"campaign");showMenu();
+requestAnimationFrame(frame);
+</script>
+</body></html>
