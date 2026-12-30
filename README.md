@@ -2,7 +2,7 @@
 
 **Mások durrogtatnak, te életeket mentesz!**
 
-Magyar nyelvű böngészős állatmentő játék. Szilveszter éjszakáján egy katonazöld UAZ 452 Buhankával kell megkeresni a petárdázástól megijedt kisállatokat, megnyugtatni őket jutalomfalattal, és biztonságosan elszállítani őket a menhelyre.
+Magyar nyelvű, belső nézetes böngészős állatmentő játék. A vezetőülésből, a katonazöld műszerfal és a nagy háromküllős kormány mögül kell szilveszter éjszakáján megkeresni a petárdázástól megijedt kisállatokat, jutalomfalattal megnyugtatni őket, és biztonságosan elszállítani őket a menhelyre.
 
 ## Játék
 
@@ -35,7 +35,7 @@ https://zsirafmix.github.io/uaz-452-mancsmento/
 - M: nagy térkép
 - ESC: szünet
 
-Mobilon virtuális joystick, pedálok és akciógombok használhatók.
+Mobilon a virtuális joystick kormányként működik: balra/jobbra kormányzás, fel gáz, le fék/tolatás. Emellett pedálok és akciógombok is használhatók.
 
 ## Technika
 
